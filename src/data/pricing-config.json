@@ -1,264 +1,1468 @@
 {
-    "destinations": {
-        "puri": {
-            "name": "Puri, Odisha",
-            "description": "Explore the spiritual and cultural heritage of Puri",
-            "availablePackages": {
-                "puri-night-stay": {
-                    "name": "Puri Night stay with Temple Visit",
-                    "description": "Visit Jagannath Temple and Puri Beach",
-                    "basePricePerPerson": 2500,
-                    "duration": 2,
-                    "inclusions": [
-                        "Jagannath Temple visit",
-                        "1 night accommodation",
-                        "Puri Beach",
-                        "Local sightseeing",
-                        "Transportation",
-                        "Entry fees"
-                        
-                    ]
-                },
-                "chilika-tour": {
-                    "name": "Chilika Lake Tour",
-                    "description": "Asia's largest brackish water lagoon",
-                    "basePricePerPerson": 3500,
-                    "duration": 2,
-                    "inclusions": [
-                        "3hrs Chilika Lake boat ride",
-                        "Dolphin watching",
-                        "Bird sanctuary visit",
-                        "Transportation",
-                        "Local sightseeing"
-                    ]
-                },
-                "konark-tour": {
-                    "name": "Konark Sun Temple Tour",
-                    "description": "UNESCO World Heritage Site",
-                    "basePricePerPerson": 2750,
-                    "duration": 2,
-                    "inclusions": [
-                        "Konark Sun Temple",
-                        "Chandrabhaga Beach",
-                        "Ramchandi Temple",
-                        "Beleswar Secret Beach",
-                        "Archaeological museum",
-                        "Transportation",
-                        "Laser light show",
-                        "Parking fees"
-                    ]
-                },
-                "bhubaneswar-tour": {
-                    "name": "Bhubaneswar Temple Tour",
-                    "description": "Temple city of India",
-                    "basePricePerPerson": 1600,
-                    "duration": 1,
-                    "inclusions": [
-                        "Lingaraj Temple",
-                        "Dhauli Peace Pagoda",
-                        "Udayagiri Caves",
-                        "Transportation",
-                        "Nandankanan Zoological Park"
-                    ]
-                },
-                "golden-triangle": {
-                    "name": "Golden Triangle (Puri-Konark-Bhubaneswar)",
-                    "description": "Complete Odisha temple circuit",
-                    "basePricePerPerson": 4500,
-                    "duration": 3,
-                    "inclusions": [
-                        "All major temples",
-                        "Konark Sun Temple",
-                        "Puri Beach",
-                        "2 nights accommodation",
-                        "All meals",
-                        "Transportation"
-                    ]
-                }
+  "pricingPolicy": {
+    "roundTo": 50,
+    "referenceAdults": 2,
+    "version": 2
+  },
+  "destinations": {
+    "puri": {
+      "name": "Puri, Odisha",
+      "description": "Explore the spiritual and cultural heritage of Puri",
+      "transportOptions": {
+        "sedan": {
+          "name": "Comfort Sedan",
+          "description": "Dzire / Etios or similar",
+          "pricePerDay": 2600,
+          "capacity": 4,
+          "includedKmPerDay": 80,
+          "includedHoursPerDay": 8,
+          "features": [
+            "Air conditioning",
+            "2 medium bags",
+            "Local driver"
+          ],
+          "dayRate": {
+            "price": 2600,
+            "minimumPrice": 2450
+          },
+          "extraKmRate": {
+            "price": 15,
+            "minimumPrice": 15
+          },
+          "extraHourRate": {
+            "price": 145,
+            "minimumPrice": 135
+          },
+          "overnightRate": {
+            "price": 360,
+            "minimumPrice": 340
+          }
+        },
+        "suv": {
+          "name": "Family SUV",
+          "description": "Ertiga / Carens or similar",
+          "pricePerDay": 3250,
+          "capacity": 6,
+          "includedKmPerDay": 80,
+          "includedHoursPerDay": 8,
+          "features": [
+            "Air conditioning",
+            "3 medium bags",
+            "Flexible seating"
+          ],
+          "dayRate": {
+            "price": 3250,
+            "minimumPrice": 3050
+          },
+          "extraKmRate": {
+            "price": 20,
+            "minimumPrice": 20
+          },
+          "extraHourRate": {
+            "price": 220,
+            "minimumPrice": 205
+          },
+          "overnightRate": {
+            "price": 435,
+            "minimumPrice": 405
+          }
+        },
+        "premium": {
+          "name": "Premium MPV",
+          "description": "Innova Crysta or similar",
+          "pricePerDay": 4200,
+          "capacity": 6,
+          "includedKmPerDay": 80,
+          "includedHoursPerDay": 8,
+          "features": [
+            "Air conditioning",
+            "Extra legroom",
+            "Long-drive comfort"
+          ],
+          "dayRate": {
+            "price": 4200,
+            "minimumPrice": 3950
+          },
+          "extraKmRate": {
+            "price": 25,
+            "minimumPrice": 25
+          },
+          "extraHourRate": {
+            "price": 260,
+            "minimumPrice": 245
+          },
+          "overnightRate": {
+            "price": 505,
+            "minimumPrice": 475
+          }
+        },
+        "traveller": {
+          "name": "Group Traveller",
+          "description": "Tempo Traveller or similar",
+          "pricePerDay": 6050,
+          "capacity": 12,
+          "includedKmPerDay": 80,
+          "includedHoursPerDay": 8,
+          "features": [
+            "Air conditioning",
+            "Group luggage",
+            "Travel together"
+          ],
+          "dayRate": {
+            "price": 6050,
+            "minimumPrice": 5700
+          },
+          "extraKmRate": {
+            "price": 35,
+            "minimumPrice": 30
+          },
+          "extraHourRate": {
+            "price": 360,
+            "minimumPrice": 340
+          },
+          "overnightRate": {
+            "price": 720,
+            "minimumPrice": 675
+          }
+        }
+      },
+      "availablePackages": {
+        "ultimate-package": {
+          "name": "Ultimate Odisha",
+          "description": "Puri, Konark, Chilika and Bhubaneswar",
+          "basePricePerPerson": 16450,
+          "duration": 4,
+          "inclusions": [
+            "Three nights standard room-only accommodation",
+            "Local sightseeing and entry allowance for Indian nationals",
+            "Private standard transport with route mileage and driver allowances",
+            "Vegetarian meals on four days",
+            "Chilika boat allowance, subject to weather",
+            "Estimated tolls and parking"
+          ],
+          "dailyKilometres": [
+            60,
+            110,
+            160,
+            130
+          ],
+          "dailyHours": [
+            8,
+            9,
+            9,
+            10
+          ],
+          "includedMealDays": 4,
+          "activityCapacity": 6,
+          "adultActivities": {
+            "price": 720,
+            "minimumPrice": 675
+          },
+          "childActivities": {
+            "price": 360,
+            "minimumPrice": 340
+          },
+          "groupActivity": {
+            "price": 3600,
+            "minimumPrice": 3400
+          },
+          "tollsAndParking": {
+            "price": 1155,
+            "minimumPrice": 1080
+          },
+          "dailyActivities": [
+            [
+              "jagannath-temple",
+              "puri-beach"
+            ],
+            [
+              "konark-temple",
+              "konark-museum",
+              "chandrabhaga"
+            ],
+            [
+              "chilika-boat"
+            ],
+            [
+              "lingaraj",
+              "mukteshwar",
+              "caves",
+              "dhauli"
+            ]
+          ],
+          "dailyOptions": [
+            [
+              "heritage-walk",
+              "sand-museum",
+              "raghurajpur"
+            ],
+            [
+              "konark-lights"
+            ],
+            [
+              "sunset-boat"
+            ],
+            [
+              "kala-bhoomi"
+            ]
+          ]
+        },
+        "cultural-heritage": {
+          "name": "Cultural Heritage Tour",
+          "description": "Puri, Raghurajpur and Pipili",
+          "basePricePerPerson": 9250,
+          "duration": 3,
+          "inclusions": [
+            "Two nights standard room-only accommodation",
+            "Artist village visits and activity allowance",
+            "Private standard transport with route mileage and driver allowances",
+            "Vegetarian meals on three days",
+            "Estimated tolls and parking"
+          ],
+          "dailyKilometres": [
+            50,
+            70,
+            80
+          ],
+          "dailyHours": [
+            8,
+            8,
+            8
+          ],
+          "includedMealDays": 3,
+          "activityCapacity": 6,
+          "adultActivities": {
+            "price": 360,
+            "minimumPrice": 340
+          },
+          "childActivities": {
+            "price": 180,
+            "minimumPrice": 170
+          },
+          "groupActivity": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "tollsAndParking": {
+            "price": 505,
+            "minimumPrice": 475
+          },
+          "dailyActivities": [
+            [
+              "puri-market",
+              "puri-beach"
+            ],
+            [
+              "raghurajpur"
+            ],
+            [
+              "pipili"
+            ]
+          ],
+          "dailyOptions": [
+            [
+              "jagannath-temple",
+              "heritage-walk"
+            ],
+            [
+              "pattachitra-workshop"
+            ],
+            [
+              "dhauli",
+              "caves"
+            ]
+          ]
+        },
+        "puri-night-stay": {
+          "name": "Puri Night Stay with Temple Visit",
+          "description": "Visit Jagannath Temple and Puri Beach",
+          "basePricePerPerson": 4600,
+          "duration": 2,
+          "inclusions": [
+            "Jagannath Temple visit, subject to entry rules",
+            "One night standard room-only accommodation",
+            "Puri Beach and local sightseeing",
+            "Private standard transport with route mileage and driver allowances",
+            "Activity and parking allowance",
+            "Meals available as an optional extra"
+          ],
+          "dailyKilometres": [
+            50,
+            40
+          ],
+          "dailyHours": [
+            8,
+            6
+          ],
+          "includedMealDays": 0,
+          "activityCapacity": 6,
+          "adultActivities": {
+            "price": 145,
+            "minimumPrice": 135
+          },
+          "childActivities": {
+            "price": 75,
+            "minimumPrice": 70
+          },
+          "groupActivity": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "tollsAndParking": {
+            "price": 360,
+            "minimumPrice": 340
+          },
+          "dailyActivities": [
+            [
+              "puri-beach"
+            ],
+            [
+              "jagannath-temple"
+            ]
+          ],
+          "dailyOptions": [
+            [
+              "heritage-walk",
+              "puri-market",
+              "sand-museum"
+            ],
+            [
+              "raghurajpur"
+            ]
+          ]
+        },
+        "chilika-tour": {
+          "name": "Chilika Lake Tour",
+          "description": "Explore the lagoon and its wildlife",
+          "basePricePerPerson": 7175,
+          "duration": 2,
+          "inclusions": [
+            "Chilika boat allowance for up to six guests per boat",
+            "Wildlife viewing subject to weather; sightings not guaranteed",
+            "One night standard room-only accommodation",
+            "Private standard transport with route mileage and driver allowances",
+            "Estimated entry fees, tolls and parking",
+            "Meals available as an optional extra"
+          ],
+          "dailyKilometres": [
+            160,
+            80
+          ],
+          "dailyHours": [
+            9,
+            8
+          ],
+          "includedMealDays": 0,
+          "activityCapacity": 6,
+          "adultActivities": {
+            "price": 145,
+            "minimumPrice": 135
+          },
+          "childActivities": {
+            "price": 75,
+            "minimumPrice": 70
+          },
+          "groupActivity": {
+            "price": 3600,
+            "minimumPrice": 3400
+          },
+          "tollsAndParking": {
+            "price": 580,
+            "minimumPrice": 540
+          },
+          "dailyActivities": [
+            [
+              "chilika-boat"
+            ],
+            [
+              "chilika-birding"
+            ]
+          ],
+          "dailyOptions": [
+            [
+              "sunset-boat"
+            ],
+            [
+              "raghurajpur",
+              "puri-beach"
+            ]
+          ]
+        },
+        "konark-tour": {
+          "name": "Konark Sun Temple Tour",
+          "description": "Discover the Sun Temple and nearby coast",
+          "basePricePerPerson": 4900,
+          "duration": 2,
+          "inclusions": [
+            "Konark Sun Temple and nearby beaches",
+            "Entry allowance for Indian nationals",
+            "One night standard room-only accommodation",
+            "Private standard transport with route mileage and driver allowances",
+            "Estimated tolls and parking",
+            "Meals available as an optional extra"
+          ],
+          "dailyKilometres": [
+            100,
+            70
+          ],
+          "dailyHours": [
+            8,
+            7
+          ],
+          "includedMealDays": 0,
+          "activityCapacity": 6,
+          "adultActivities": {
+            "price": 260,
+            "minimumPrice": 245
+          },
+          "childActivities": {
+            "price": 130,
+            "minimumPrice": 125
+          },
+          "groupActivity": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "tollsAndParking": {
+            "price": 435,
+            "minimumPrice": 405
+          },
+          "dailyActivities": [
+            [
+              "konark-temple",
+              "konark-museum"
+            ],
+            [
+              "chandrabhaga"
+            ]
+          ],
+          "dailyOptions": [
+            [
+              "konark-lights"
+            ],
+            [
+              "raghurajpur",
+              "puri-beach"
+            ]
+          ]
+        },
+        "bhubaneswar-tour": {
+          "name": "Bhubaneswar Temple Tour",
+          "description": "Explore the temple city",
+          "basePricePerPerson": 2000,
+          "duration": 1,
+          "inclusions": [
+            "Temple surroundings, Dhauli and caves",
+            "Entry allowance for Indian nationals",
+            "Private standard transport for planned local route",
+            "Estimated parking",
+            "No overnight stay; meals optional"
+          ],
+          "dailyKilometres": [
+            80
+          ],
+          "dailyHours": [
+            8
+          ],
+          "includedMealDays": 0,
+          "activityCapacity": 6,
+          "adultActivities": {
+            "price": 220,
+            "minimumPrice": 205
+          },
+          "childActivities": {
+            "price": 110,
+            "minimumPrice": 105
+          },
+          "groupActivity": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "tollsAndParking": {
+            "price": 290,
+            "minimumPrice": 270
+          },
+          "dailyActivities": [
+            [
+              "lingaraj",
+              "mukteshwar",
+              "dhauli",
+              "caves"
+            ]
+          ],
+          "dailyOptions": [
+            [
+              "kala-bhoomi",
+              "nandankanan"
+            ]
+          ]
+        },
+        "golden-triangle": {
+          "name": "Golden Triangle (Puri-Konark-Bhubaneswar)",
+          "description": "Complete Odisha temple circuit",
+          "basePricePerPerson": 10325,
+          "duration": 3,
+          "inclusions": [
+            "Puri, Konark and Bhubaneswar sightseeing",
+            "Entry allowance for Indian nationals",
+            "Two nights standard room-only accommodation",
+            "Vegetarian meals on three days",
+            "Private standard transport with route mileage and driver allowances",
+            "Estimated tolls and parking"
+          ],
+          "dailyKilometres": [
+            70,
+            110,
+            130
+          ],
+          "dailyHours": [
+            8,
+            9,
+            10
+          ],
+          "includedMealDays": 3,
+          "activityCapacity": 6,
+          "adultActivities": {
+            "price": 435,
+            "minimumPrice": 405
+          },
+          "childActivities": {
+            "price": 220,
+            "minimumPrice": 205
+          },
+          "groupActivity": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "tollsAndParking": {
+            "price": 865,
+            "minimumPrice": 810
+          },
+          "dailyActivities": [
+            [
+              "jagannath-temple",
+              "puri-beach"
+            ],
+            [
+              "konark-temple",
+              "chandrabhaga"
+            ],
+            [
+              "lingaraj",
+              "mukteshwar"
+            ]
+          ],
+          "dailyOptions": [
+            [
+              "heritage-walk",
+              "sand-museum",
+              "raghurajpur"
+            ],
+            [
+              "konark-museum",
+              "konark-lights"
+            ],
+            [
+              "caves",
+              "dhauli",
+              "kala-bhoomi",
+              "pipili"
+            ]
+          ]
+        }
+      },
+      "accommodationOptions": {
+        "none": {
+          "name": "Standard Hotel",
+          "pricePerNight": 2200,
+          "description": "A standard double room; meals are priced separately in the itinerary",
+          "category": "essential",
+          "amenities": [
+            "Double occupancy",
+            "Private bathroom",
+            "Room-only plan"
+          ],
+          "roomRate": {
+            "price": 2200,
+            "minimumPrice": 2050
+          },
+          "extraBedRate": {
+            "price": 720,
+            "minimumPrice": 675
+          }
+        },
+        "deluxe-premium": {
+          "name": "Deluxe Premium",
+          "pricePerNight": 3200,
+          "description": "A more spacious room-only category",
+          "category": "deluxe",
+          "amenities": [
+            "Spacious rooms",
+            "WiFi subject to property",
+            "Daily housekeeping"
+          ],
+          "roomRate": {
+            "price": 3200,
+            "minimumPrice": 3000
+          },
+          "extraBedRate": {
+            "price": 1010,
+            "minimumPrice": 945
+          }
+        },
+        "superior-sea": {
+          "name": "Superior Sea View",
+          "pricePerNight": 4900,
+          "description": "An indicative sea-view double room, subject to property confirmation",
+          "category": "superior",
+          "amenities": [
+            "Air conditioning",
+            "Sea view subject to confirmation",
+            "Room-only plan"
+          ],
+          "roomRate": {
+            "price": 4900,
+            "minimumPrice": 4600
+          },
+          "extraBedRate": {
+            "price": 1295,
+            "minimumPrice": 1215
+          }
+        },
+        "luxury-presidential": {
+          "name": "Premium Suite",
+          "pricePerNight": 12250,
+          "description": "Suite-style accommodation; inclusions must be confirmed with the property",
+          "category": "luxury",
+          "amenities": [
+            "Suite-style space",
+            "Premium room category",
+            "Room-only plan"
+          ],
+          "roomRate": {
+            "price": 12250,
+            "minimumPrice": 11450
+          },
+          "extraBedRate": {
+            "price": 2160,
+            "minimumPrice": 2020
+          }
+        }
+      },
+      "mealOptions": {
+        "included": {
+          "name": "Package meals only",
+          "pricePerDay": 580,
+          "description": "Vegetarian meals only on the days specified in package inclusions",
+          "adultRate": {
+            "price": 580,
+            "minimumPrice": 540
+          },
+          "childRate": {
+            "price": 290,
+            "minimumPrice": 270
+          }
+        },
+        "vegetarian": {
+          "name": "Vegetarian meal plan",
+          "pricePerDay": 580,
+          "description": "Vegetarian meals for every travel day; replaces package meals, not added twice",
+          "adultRate": {
+            "price": 580,
+            "minimumPrice": 540
+          },
+          "childRate": {
+            "price": 290,
+            "minimumPrice": 270
+          }
+        },
+        "non-vegetarian": {
+          "name": "Mixed meal plan",
+          "pricePerDay": 795,
+          "description": "Mixed cuisine for every travel day; replaces package meals, not added twice",
+          "adultRate": {
+            "price": 795,
+            "minimumPrice": 745
+          },
+          "childRate": {
+            "price": 400,
+            "minimumPrice": 375
+          }
+        }
+      },
+      "addOnServices": {
+        "photography": {
+          "name": "Professional Photography",
+          "description": "One scheduled photography session per group of up to 12 guests",
+          "unit": "trip",
+          "capacity": 12,
+          "rate": {
+            "price": 3600,
+            "minimumPrice": 3400
+          },
+          "price": 3600
+        },
+        "guide": {
+          "name": "Expert Local Guide",
+          "description": "One local guide per day for each group of up to 8 guests",
+          "unit": "day",
+          "capacity": 8,
+          "rate": {
+            "price": 1750,
+            "minimumPrice": 1650
+          },
+          "pricePerDay": 1750
+        },
+        "cultural-show": {
+          "name": "Cultural Performance",
+          "description": "A scheduled cultural experience per group of up to 12 guests, subject to availability",
+          "unit": "trip",
+          "capacity": 12,
+          "rate": {
+            "price": 4350,
+            "minimumPrice": 4050
+          },
+          "price": 4350
+        }
+      },
+      "coordination": {
+        "perTrip": {
+          "price": 505,
+          "minimumPrice": 475
+        },
+        "perTravellerDay": {
+          "price": 60,
+          "minimumPrice": 55
+        }
+      },
+      "activities": {
+        "jagannath-temple": {
+          "hours": 2,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 90,
+            "minimumPrice": 85
+          },
+          "child": {
+            "price": 45,
+            "minimumPrice": 45
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 85,
+              "minimumPrice": 80
             },
-            "accommodationOptions": {
-                "none": {
-                    "name": "Upgrade",
-                    "pricePerNight": 0,
-                    "description": "your stays",
-                    "category": "none",
-                    "amenities": []
-                },
-                "deluxe-premium": {
-                    "name": "Deluxe Premium",
-                    "category": "deluxe",
-                    "pricePerNight": 2000,
-                    "description": "Enhanced deluxe rooms with additional comfort",
-                    "extraCostPerPerson": 1000,
-                    "amenities": [
-                        "Spacious rooms",
-                        "Free WiFi",
-                        "Room Service",
-                        "Daily Housekeeping"
-                    ]
-                },
-                "superior-sea": {
-                    "name": "Superior Sea View",
-                    "category": "superior",
-                    "pricePerNight": 3200,
-                    "description": "Premium rooms with stunning ocean views",
-                    "extraCostPerPerson": 1600,
-                    "amenities": [
-                        "Air Conditioning",
-                        "Free WiFi",
-                        "Complimentary Breakfast & Dinner",
-                        "24/7 Room Service",
-                        "Daily Housekeeping",
-                        "Mini Refrigerator",
-                        "Tea/Coffee Maker",
-                        "Sea View Balcony",
-                        "Premium Toiletries",
-                        "Bathrobes & Slippers"
-                    ]
-                },
-                "luxury-presidential": {
-                    "name": "Presidential Suite",
-                    "category": "luxury",
-                    "pricePerNight": 8000,
-                    "description": "Ultimate luxury with exclusive amenities",
-                    "extraCostPerPerson": 4000,
-                    "amenities": [
-                        "Air Conditioning",
-                        "Free WiFi",
-                        "All Meals Included",
-                        "24/7 Butler Service",
-                        "Daily Housekeeping",
-                        "Fully Stocked Mini Bar",
-                        "Espresso Machine",
-                        "Private Terrace",
-                        "Premium Toiletries",
-                        "Bathrobes & Slippers",
-                        "Separate Living & Dining Area",
-                        "Private Jacuzzi",
-                        "Complimentary Spa Access",
-                        "Airport Transfer"
-                    ]
-                }
+            "child": {
+              "price": 40,
+              "minimumPrice": 40
             },
-            "mealOptions": {
-                "included": {
-                    "name": "Meals Included",
-                    "pricePerDay": 0,
-                    "description": "Meals included in package"
-                },
-                "vegetarian": {
-                    "name": "Additional Vegetarian Meals",
-                    "pricePerDay": 400,
-                    "description": "Traditional vegetarian cuisine"
-                },
-                "non-vegetarian": {
-                    "name": "Additional Non-Vegetarian Meals",
-                    "pricePerDay": 600,
-                    "description": "Mixed cuisine with local specialties"
-                }
-            },
-            "addOnServices": {
-                "photography": {
-                    "name": "Professional Photography",
-                    "price": 2500,
-                    "description": "Capture your memories with professional photos"
-                },
-                "guide": {
-                    "name": "Expert Local Guide",
-                    "price": 1000,
-                    "pricePerDay": 1000,
-                    "description": "Knowledgeable local guide for enhanced experience"
-                },
-                "cultural-show": {
-                    "name": "Cultural Performance",
-                    "price": 1500,
-                    "description": "Traditional Odissi dance and music performance"
-                },
-                "transport-scooty-downgrade": {
-                    "name": "Downgrade: Rent Scooty",
-                    "pricePerDay": 0,
-                    "description": "Self-drive scooty rental - budget option",
-                    "extraCostPerPerson": -500
-                },
-                "transport-upgrade": {
-                    "name": "Upgrade Transportation",
-                    "pricePerDay": 0,
-                    "description": "Premium transportation upgrade",
-                    "extraCostPerPerson": 500
-                }
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
             }
+          }
+        },
+        "puri-beach": {
+          "hours": 1.5,
+          "extraKilometres": 5,
+          "capacity": 6,
+          "adult": {
+            "price": 60,
+            "minimumPrice": 55
+          },
+          "child": {
+            "price": 30,
+            "minimumPrice": 30
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 55,
+              "minimumPrice": 50
+            },
+            "child": {
+              "price": 25,
+              "minimumPrice": 25
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "puri-market": {
+          "hours": 1.5,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 45,
+            "minimumPrice": 45
+          },
+          "child": {
+            "price": 25,
+            "minimumPrice": 25
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 40,
+              "minimumPrice": 40
+            },
+            "child": {
+              "price": 20,
+              "minimumPrice": 20
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "heritage-walk": {
+          "hours": 2,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 435,
+            "minimumPrice": 405
+          },
+          "child": {
+            "price": 220,
+            "minimumPrice": 205
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 430,
+              "minimumPrice": 400
+            },
+            "child": {
+              "price": 215,
+              "minimumPrice": 200
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "sand-museum": {
+          "hours": 1,
+          "extraKilometres": 10,
+          "capacity": 6,
+          "adult": {
+            "price": 90,
+            "minimumPrice": 85
+          },
+          "child": {
+            "price": 45,
+            "minimumPrice": 45
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 85,
+              "minimumPrice": 80
+            },
+            "child": {
+              "price": 40,
+              "minimumPrice": 40
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "konark-temple": {
+          "hours": 2,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 145,
+            "minimumPrice": 135
+          },
+          "child": {
+            "price": 75,
+            "minimumPrice": 70
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 140,
+              "minimumPrice": 130
+            },
+            "child": {
+              "price": 70,
+              "minimumPrice": 65
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "konark-museum": {
+          "hours": 1,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 75,
+            "minimumPrice": 70
+          },
+          "child": {
+            "price": 40,
+            "minimumPrice": 35
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 70,
+              "minimumPrice": 65
+            },
+            "child": {
+              "price": 35,
+              "minimumPrice": 30
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "chandrabhaga": {
+          "hours": 1,
+          "extraKilometres": 5,
+          "capacity": 6,
+          "adult": {
+            "price": 45,
+            "minimumPrice": 45
+          },
+          "child": {
+            "price": 25,
+            "minimumPrice": 25
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 40,
+              "minimumPrice": 40
+            },
+            "child": {
+              "price": 20,
+              "minimumPrice": 20
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "konark-lights": {
+          "hours": 1.5,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 90,
+            "minimumPrice": 85
+          },
+          "child": {
+            "price": 45,
+            "minimumPrice": 45
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 85,
+              "minimumPrice": 80
+            },
+            "child": {
+              "price": 40,
+              "minimumPrice": 40
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "chilika-boat": {
+          "hours": 3,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 105,
+            "minimumPrice": 95
+          },
+          "child": {
+            "price": 55,
+            "minimumPrice": 50
+          },
+          "group": {
+            "price": 3600,
+            "minimumPrice": 3400
+          },
+          "credit": {
+            "adult": {
+              "price": 100,
+              "minimumPrice": 90
+            },
+            "child": {
+              "price": 50,
+              "minimumPrice": 45
+            },
+            "group": {
+              "price": 3550,
+              "minimumPrice": 3350
+            }
+          }
+        },
+        "chilika-birding": {
+          "hours": 1.5,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 45,
+            "minimumPrice": 45
+          },
+          "child": {
+            "price": 25,
+            "minimumPrice": 25
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 40,
+              "minimumPrice": 40
+            },
+            "child": {
+              "price": 20,
+              "minimumPrice": 20
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "sunset-boat": {
+          "hours": 1.5,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "child": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "group": {
+            "price": 2200,
+            "minimumPrice": 2050
+          },
+          "credit": {
+            "adult": {
+              "price": 0,
+              "minimumPrice": 0
+            },
+            "child": {
+              "price": 0,
+              "minimumPrice": 0
+            },
+            "group": {
+              "price": 2150,
+              "minimumPrice": 2000
+            }
+          }
+        },
+        "lingaraj": {
+          "hours": 1,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 45,
+            "minimumPrice": 45
+          },
+          "child": {
+            "price": 25,
+            "minimumPrice": 25
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 40,
+              "minimumPrice": 40
+            },
+            "child": {
+              "price": 20,
+              "minimumPrice": 20
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "mukteshwar": {
+          "hours": 1,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 60,
+            "minimumPrice": 55
+          },
+          "child": {
+            "price": 30,
+            "minimumPrice": 30
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 55,
+              "minimumPrice": 50
+            },
+            "child": {
+              "price": 25,
+              "minimumPrice": 25
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "dhauli": {
+          "hours": 1,
+          "extraKilometres": 10,
+          "capacity": 6,
+          "adult": {
+            "price": 30,
+            "minimumPrice": 30
+          },
+          "child": {
+            "price": 15,
+            "minimumPrice": 15
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 25,
+              "minimumPrice": 25
+            },
+            "child": {
+              "price": 10,
+              "minimumPrice": 10
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "caves": {
+          "hours": 1.5,
+          "extraKilometres": 10,
+          "capacity": 6,
+          "adult": {
+            "price": 90,
+            "minimumPrice": 85
+          },
+          "child": {
+            "price": 45,
+            "minimumPrice": 45
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 85,
+              "minimumPrice": 80
+            },
+            "child": {
+              "price": 40,
+              "minimumPrice": 40
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "kala-bhoomi": {
+          "hours": 1.5,
+          "extraKilometres": 10,
+          "capacity": 6,
+          "adult": {
+            "price": 120,
+            "minimumPrice": 110
+          },
+          "child": {
+            "price": 60,
+            "minimumPrice": 55
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 115,
+              "minimumPrice": 105
+            },
+            "child": {
+              "price": 55,
+              "minimumPrice": 50
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "nandankanan": {
+          "hours": 3,
+          "extraKilometres": 30,
+          "capacity": 6,
+          "adult": {
+            "price": 220,
+            "minimumPrice": 205
+          },
+          "child": {
+            "price": 110,
+            "minimumPrice": 105
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 215,
+              "minimumPrice": 200
+            },
+            "child": {
+              "price": 105,
+              "minimumPrice": 100
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "raghurajpur": {
+          "hours": 2.5,
+          "extraKilometres": 30,
+          "capacity": 6,
+          "adult": {
+            "price": 190,
+            "minimumPrice": 175
+          },
+          "child": {
+            "price": 95,
+            "minimumPrice": 90
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 185,
+              "minimumPrice": 175
+            },
+            "child": {
+              "price": 90,
+              "minimumPrice": 85
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "pattachitra-workshop": {
+          "hours": 2,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 720,
+            "minimumPrice": 675
+          },
+          "child": {
+            "price": 505,
+            "minimumPrice": 475
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 715,
+              "minimumPrice": 670
+            },
+            "child": {
+              "price": 500,
+              "minimumPrice": 470
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "pipili": {
+          "hours": 1,
+          "extraKilometres": 10,
+          "capacity": 6,
+          "adult": {
+            "price": 75,
+            "minimumPrice": 70
+          },
+          "child": {
+            "price": 40,
+            "minimumPrice": 35
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 70,
+              "minimumPrice": 65
+            },
+            "child": {
+              "price": 35,
+              "minimumPrice": 30
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
         }
-    },
-    "seasonalPricing": {
-        "peak": {
-            "name": "Peak Season (Oct-Feb)",
-            "multiplier": 1.3,
-            "description": "Higher prices during festival and peak tourist season"
-        },
-        "normal": {
-            "name": "Normal Season (Mar-Jun, Sep)",
-            "multiplier": 1.0,
-            "description": "Standard pricing"
-        },
-        "off": {
-            "name": "Off Season (Jul-Aug)",
-            "multiplier": 0.8,
-            "description": "Discounted prices during monsoon season"
-        }
-    },
-    "groupDiscounts": {
-        "2-4": {
-            "name": "Small Group (2-4 people)",
-            "multiplier": 1.0
-        },
-        "5-8": {
-            "name": "Medium Group (5-8 people)",
-            "multiplier": 0.9
-        },
-        "9-15": {
-            "name": "Large Group (9-15 people)",
-            "multiplier": 0.8
-        },
-        "16+": {
-            "name": "Extra Large Group (16+ people)",
-            "multiplier": 0.7
-        }
-    },
-    "coupons": {
-        "WELCOME10": {
-            "code": "WELCOME10",
-            "name": "Welcome Discount",
-            "discountType": "percentage",
-            "discountValue": 10,
-            "isActive": true,
-            "minAmount": 5000,
-            "maxDiscount": 2000
-        },
-        "SAVE500": {
-            "code": "SAVE500",
-            "name": "Flat Discount",
-            "discountType": "fixed",
-            "discountValue": 500,
-            "isActive": true,
-            "minAmount": 3000
-        },
-        "FAMILY15": {
-            "code": "FAMILY15",
-            "name": "Family Special",
-            "discountType": "percentage",
-            "discountValue": 15,
-            "isActive": true,
-            "minAmount": 8000,
-            "maxDiscount": 3000
-        },
-        "EARLYBIRD": {
-            "code": "EARLYBIRD",
-            "name": "Early Bird Offer",
-            "discountType": "percentage",
-            "discountValue": 20,
-            "isActive": true,
-            "minAmount": 10000,
-            "maxDiscount": 5000
-        }
+      }
     }
+  },
+  "seasonalPricing": {
+    "peak": {
+      "name": "Peak Season (Oct-Feb)",
+      "accommodationMultiplier": 1.25,
+      "transportMultiplier": 1.1,
+      "description": "Estimated room and transport cost increases; festivals require a fresh supplier quote"
+    },
+    "normal": {
+      "name": "Normal Season (Mar-Jun, Sep)",
+      "accommodationMultiplier": 1,
+      "transportMultiplier": 1,
+      "description": "Standard estimated room and transport costs"
+    },
+    "off": {
+      "name": "Off Season (Jul-Aug)",
+      "accommodationMultiplier": 0.9,
+      "transportMultiplier": 1,
+      "description": "Estimated room savings only; transport costs are not discounted"
+    }
+  },
+  "groupDiscounts": {
+    "2-4": {
+      "name": "Small group",
+      "multiplier": 1
+    },
+    "5-8": {
+      "name": "Up to 3% group savings",
+      "multiplier": 0.97
+    },
+    "9-15": {
+      "name": "Up to 5% group savings",
+      "multiplier": 0.95
+    },
+    "16+": {
+      "name": "Up to 7% group savings",
+      "multiplier": 0.93
+    }
+  },
+  "coupons": {
+    "WELCOME10": {
+      "code": "WELCOME10",
+      "name": "Up to 10% welcome savings",
+      "discountType": "percentage",
+      "discountValue": 10,
+      "isActive": true,
+      "minAmount": 5000,
+      "maxDiscount": 2000
+    },
+    "SAVE500": {
+      "code": "SAVE500",
+      "name": "Up to INR 500 savings",
+      "discountType": "fixed",
+      "discountValue": 500,
+      "isActive": true,
+      "minAmount": 3000
+    },
+    "FAMILY15": {
+      "code": "FAMILY15",
+      "name": "Up to 15% family savings",
+      "discountType": "percentage",
+      "discountValue": 15,
+      "isActive": true,
+      "minAmount": 8000,
+      "maxDiscount": 3000
+    },
+    "EARLYBIRD": {
+      "code": "EARLYBIRD",
+      "name": "Up to 20% early booking savings",
+      "discountType": "percentage",
+      "discountValue": 20,
+      "isActive": true,
+      "minAmount": 10000,
+      "maxDiscount": 5000
+    }
+  }
 }

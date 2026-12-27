@@ -1,0 +1,109 @@
+{
+  "reviewedAt": "2026-10-31",
+  "status": "Planning assumptions, not contracted supplier quotations",
+  "policy": {
+    "targetMargin": 0.25,
+    "minimumMargin": 0.20,
+    "paymentFeeRate": 0.02,
+    "contingencyRate": 0.05,
+    "unitRoundTo": 5,
+    "quoteRoundTo": 50
+  },
+  "notes": [
+    "All amounts are INR estimated procurement costs, including any non-recoverable supplier taxes. Customer GST is excluded from selling estimates.",
+    "Room costs are per double room per night, room-only. A third occupant requires an extra-bed allowance, including children.",
+    "Cab base-day costs include fuel for 80 km / 8 hours, plus the separate driver allowance below. Extra km, hours and overnight allowances are charged separately.",
+    "Per-day route distances and durations are planning allowances; obtain route-specific supplier quotes before accepting payment. Outstation minimum-km contracts may cost more.",
+    "Public tariffs are market context only, not evidence that these estimated net rates have been negotiated. Reconfirm festival dates, foreign-national entry fees and all supplier costs.",
+    "Activity costs are per-person or per-group planning allowances for entry, local access and hosts. Each sight's hours sit inside the day's planned hours; extraKilometres apply only when a sight is added to a day.",
+    "Target/minimum margins are contribution margins after modeled procurement, coordination, contingency and payment fees, before unallocated overhead and income tax."
+  ],
+  "marketReferences": [
+    { "url": "https://www.odishataxi.com/", "description": "Odisha cab categories and operator context; confirm written local/outstation tariff." },
+    { "url": "https://www.savaari.com/bhubaneswar/car-rental", "description": "Bhubaneswar retail taxi market reference; dynamic prices are not net supplier quotes." },
+    { "url": "https://puriholidayresort.com/tariff", "description": "Puri hotel tariff and cancellation context; obtain dated room/extra-bed rates directly." }
+  ],
+  "coordination": { "perTrip": 350, "perTravellerDay": 40 },
+  "cabs": {
+    "sedan": { "baseDay": 1600, "driverDay": 200, "extraKm": 10, "extraHour": 100, "overnight": 250 },
+    "suv": { "baseDay": 2000, "driverDay": 250, "extraKm": 13, "extraHour": 150, "overnight": 300 },
+    "premium": { "baseDay": 2600, "driverDay": 300, "extraKm": 16, "extraHour": 180, "overnight": 350 },
+    "traveller": { "baseDay": 3800, "driverDay": 400, "extraKm": 22, "extraHour": 250, "overnight": 500 }
+  },
+  "stays": {
+    "none": { "roomNight": 1500, "extraBedNight": 500 },
+    "deluxe-premium": { "roomNight": 2200, "extraBedNight": 700 },
+    "superior-sea": { "roomNight": 3400, "extraBedNight": 900 },
+    "luxury-presidential": { "roomNight": 8500, "extraBedNight": 1500 }
+  },
+  "meals": {
+    "included": { "adultDay": 400, "childDay": 200 },
+    "vegetarian": { "adultDay": 400, "childDay": 200 },
+    "non-vegetarian": { "adultDay": 550, "childDay": 275 }
+  },
+  "extras": {
+    "photography": { "cost": 2500 },
+    "guide": { "cost": 1200 },
+    "cultural-show": { "cost": 3000 }
+  },
+  "activities": {
+    "jagannath-temple": { "adult": 60, "child": 30, "group": 0, "capacity": 6, "hours": 2, "extraKilometres": 0 },
+    "puri-beach": { "adult": 40, "child": 20, "group": 0, "capacity": 6, "hours": 1.5, "extraKilometres": 5 },
+    "puri-market": { "adult": 30, "child": 15, "group": 0, "capacity": 6, "hours": 1.5, "extraKilometres": 0 },
+    "heritage-walk": { "adult": 300, "child": 150, "group": 0, "capacity": 6, "hours": 2, "extraKilometres": 0 },
+    "sand-museum": { "adult": 60, "child": 30, "group": 0, "capacity": 6, "hours": 1, "extraKilometres": 10 },
+    "konark-temple": { "adult": 100, "child": 50, "group": 0, "capacity": 6, "hours": 2, "extraKilometres": 0 },
+    "konark-museum": { "adult": 50, "child": 25, "group": 0, "capacity": 6, "hours": 1, "extraKilometres": 0 },
+    "chandrabhaga": { "adult": 30, "child": 15, "group": 0, "capacity": 6, "hours": 1, "extraKilometres": 5 },
+    "konark-lights": { "adult": 60, "child": 30, "group": 0, "capacity": 6, "hours": 1.5, "extraKilometres": 0 },
+    "chilika-boat": { "adult": 70, "child": 35, "group": 2500, "capacity": 6, "hours": 3, "extraKilometres": 0 },
+    "chilika-birding": { "adult": 30, "child": 15, "group": 0, "capacity": 6, "hours": 1.5, "extraKilometres": 0 },
+    "sunset-boat": { "adult": 0, "child": 0, "group": 1500, "capacity": 6, "hours": 1.5, "extraKilometres": 0 },
+    "lingaraj": { "adult": 30, "child": 15, "group": 0, "capacity": 6, "hours": 1, "extraKilometres": 0 },
+    "mukteshwar": { "adult": 40, "child": 20, "group": 0, "capacity": 6, "hours": 1, "extraKilometres": 0 },
+    "dhauli": { "adult": 20, "child": 10, "group": 0, "capacity": 6, "hours": 1, "extraKilometres": 10 },
+    "caves": { "adult": 60, "child": 30, "group": 0, "capacity": 6, "hours": 1.5, "extraKilometres": 10 },
+    "kala-bhoomi": { "adult": 80, "child": 40, "group": 0, "capacity": 6, "hours": 1.5, "extraKilometres": 10 },
+    "nandankanan": { "adult": 150, "child": 75, "group": 0, "capacity": 6, "hours": 3, "extraKilometres": 30 },
+    "raghurajpur": { "adult": 130, "child": 65, "group": 0, "capacity": 6, "hours": 2.5, "extraKilometres": 30 },
+    "pattachitra-workshop": { "adult": 500, "child": 350, "group": 0, "capacity": 6, "hours": 2, "extraKilometres": 0 },
+    "pipili": { "adult": 50, "child": 25, "group": 0, "capacity": 6, "hours": 1, "extraKilometres": 10 }
+  },
+  "packages": {
+    "golden-triangle": {
+      "dailyKilometres": [70, 110, 130], "dailyHours": [8, 9, 10], "includedMealDays": 3, "tollsAndParking": 600,
+      "dailyActivities": [["jagannath-temple", "puri-beach"], ["konark-temple", "chandrabhaga"], ["lingaraj", "mukteshwar"]],
+      "dailyOptions": [["heritage-walk", "sand-museum", "raghurajpur"], ["konark-museum", "konark-lights"], ["caves", "dhauli", "kala-bhoomi", "pipili"]]
+    },
+    "puri-night-stay": {
+      "dailyKilometres": [50, 40], "dailyHours": [8, 6], "includedMealDays": 0, "tollsAndParking": 250,
+      "dailyActivities": [["puri-beach"], ["jagannath-temple"]],
+      "dailyOptions": [["heritage-walk", "puri-market", "sand-museum"], ["raghurajpur"]]
+    },
+    "chilika-tour": {
+      "dailyKilometres": [160, 80], "dailyHours": [9, 8], "includedMealDays": 0, "tollsAndParking": 400,
+      "dailyActivities": [["chilika-boat"], ["chilika-birding"]],
+      "dailyOptions": [["sunset-boat"], ["raghurajpur", "puri-beach"]]
+    },
+    "konark-tour": {
+      "dailyKilometres": [100, 70], "dailyHours": [8, 7], "includedMealDays": 0, "tollsAndParking": 300,
+      "dailyActivities": [["konark-temple", "konark-museum"], ["chandrabhaga"]],
+      "dailyOptions": [["konark-lights"], ["raghurajpur", "puri-beach"]]
+    },
+    "bhubaneswar-tour": {
+      "dailyKilometres": [80], "dailyHours": [8], "includedMealDays": 0, "tollsAndParking": 200,
+      "dailyActivities": [["lingaraj", "mukteshwar", "dhauli", "caves"]],
+      "dailyOptions": [["kala-bhoomi", "nandankanan"]]
+    },
+    "cultural-heritage": {
+      "dailyKilometres": [50, 70, 80], "dailyHours": [8, 8, 8], "includedMealDays": 3, "tollsAndParking": 350,
+      "dailyActivities": [["puri-market", "puri-beach"], ["raghurajpur"], ["pipili"]],
+      "dailyOptions": [["jagannath-temple", "heritage-walk"], ["pattachitra-workshop"], ["dhauli", "caves"]]
+    },
+    "ultimate-package": {
+      "dailyKilometres": [60, 110, 160, 130], "dailyHours": [8, 9, 9, 10], "includedMealDays": 4, "tollsAndParking": 800,
+      "dailyActivities": [["jagannath-temple", "puri-beach"], ["konark-temple", "konark-museum", "chandrabhaga"], ["chilika-boat"], ["lingaraj", "mukteshwar", "caves", "dhauli"]],
+      "dailyOptions": [["heritage-walk", "sand-museum", "raghurajpur"], ["konark-lights"], ["sunset-boat"], ["kala-bhoomi"]]
+    }
+  }
+}
