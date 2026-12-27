@@ -15,7 +15,8 @@ export interface GroundCosts {
   stays: Record<string, { roomNight: number; extraBedNight: number }>;
   meals: Record<string, { adultDay: number; childDay: number }>;
   extras: Record<string, { cost: number }>;
-  packages: Record<string, { dailyKilometres: number[]; dailyHours: number[]; includedMealDays: number; adultActivities: number; childActivities: number; groupActivity: number; activityCapacity: number; tollsAndParking: number }>;
+  activities: Record<string, { adult: number; child: number; group: number; capacity: number; hours: number; extraKilometres: number }>;
+  packages: Record<string, { dailyKilometres: number[]; dailyHours: number[]; includedMealDays: number; tollsAndParking: number; dailyActivities: string[][]; dailyOptions: string[][] }>;
 }
 
 export const groundCosts: GroundCosts = costsData;
@@ -65,9 +66,15 @@ export function validateGroundCosts(costs: GroundCosts, template: PricingConfig)
     assert(['day', 'trip'].includes(option.unit), `Invalid extra unit: ${id}`);
     assert(Number.isInteger(option.capacity) && option.capacity > 0, `Invalid extra capacity: ${id}`);
   }
+  for (const [id, activity] of Object.entries(costs.activities)) {
+    assert(/^[a-z0-9-]+$/.test(id), `Invalid activity ID: ${id}`);
+    amounts(activity, ['adult', 'child', 'group', 'hours', 'extraKilometres'], `activities.${id}`);
+    assert(activity.hours > 0 && activity.child <= activity.adult, `Invalid activity hours or child cost: ${id}`);
+    assert(Number.isInteger(activity.capacity) && activity.capacity > 0, `Invalid activity capacity: ${id}`);
+  }
   for (const [id, pkg] of Object.entries(costs.packages)) {
-    const { dailyKilometres, dailyHours } = pkg;
-    amounts(pkg, ['includedMealDays', 'adultActivities', 'childActivities', 'groupActivity', 'activityCapacity', 'tollsAndParking'], `packages.${id}`);
+    const { dailyKilometres, dailyHours, dailyActivities, dailyOptions } = pkg;
+    amounts(pkg, ['includedMealDays', 'tollsAndParking'], `packages.${id}`);
     const days = destination.availablePackages[id].duration;
     assert(Number.isInteger(days) && days > 0, `Invalid package duration: ${id}`);
     assert(Array.isArray(dailyKilometres) && Array.isArray(dailyHours), `Route allowances missing: ${id}`);
@@ -76,7 +83,13 @@ export function validateGroundCosts(costs: GroundCosts, template: PricingConfig)
     assert(dailyKilometres.every(km => Number.isFinite(km) && km >= 0));
     assert(dailyHours.every(hours => Number.isFinite(hours) && hours > 0 && hours <= 24));
     assert(Number.isInteger(pkg.includedMealDays) && pkg.includedMealDays <= days);
-    assert(Number.isInteger(pkg.activityCapacity) && pkg.activityCapacity > 0);
+    assert(dailyActivities?.length === days && dailyOptions?.length === days, `One list of sights per day required: ${id}`);
+    dailyActivities.forEach((ids, day) => {
+      const all = [...ids, ...dailyOptions[day]];
+      assert(ids.length > 0 && new Set(all).size === all.length, `Empty or repeated sights: ${id} day ${day + 1}`);
+      for (const activity of all) assert(Object.hasOwn(costs.activities, activity), `Unknown activity: ${activity}`);
+      assert(ids.reduce((sum, activity) => sum + costs.activities[activity].hours, 0) < dailyHours[day], `Sights exceed the planned day: ${id} day ${day + 1}`);
+    });
   }
   for (const key of ['normal', 'peak', 'off']) {
     const season = template.seasonalPricing[key];
@@ -136,15 +149,31 @@ export function buildPricingConfig(template: PricingConfig, costs: GroundCosts =
       delete extra.pricePerDay;
     }
   }
+  const credit = (cost: number, step = p.unitRoundTo): PriceBand => {
+    if (groundOnly) return { price: cost, minimumPrice: cost };
+    const down = (margin: number) => Math.floor(cost * (1 + p.contingencyRate) / (1 - margin - p.paymentFeeRate) / step + 1e-8) * step;
+    return { price: down(p.targetMargin), minimumPrice: down(p.minimumMargin) };
+  };
+  destination.activities = Object.fromEntries(Object.entries(costs.activities).map(([id, cost]) => [id, {
+    hours: cost.hours, extraKilometres: cost.extraKilometres, capacity: cost.capacity,
+    adult: band(cost.adult), child: band(cost.child), group: band(cost.group, p.quoteRoundTo),
+    credit: { adult: credit(cost.adult), child: credit(cost.child), group: credit(cost.group, p.quoteRoundTo) },
+  }]));
   for (const [id, cost] of Object.entries(costs.packages)) {
     const pkg = destination.availablePackages[id];
+    const included = cost.dailyActivities.flat().map(activity => costs.activities[activity]);
+    const total = (key: 'adult' | 'child' | 'group') => included.reduce((sum, activity) => sum + activity[key], 0);
+    const capacities = new Set(included.filter(activity => activity.group > 0).map(activity => activity.capacity));
+    assert(capacities.size <= 1, `Group activities in one package must share a capacity: ${id}`);
+    pkg.dailyActivities = structuredClone(cost.dailyActivities);
+    pkg.dailyOptions = structuredClone(cost.dailyOptions);
     pkg.dailyKilometres = [...cost.dailyKilometres];
     pkg.dailyHours = [...cost.dailyHours];
     pkg.includedMealDays = cost.includedMealDays;
-    pkg.activityCapacity = cost.activityCapacity;
-    pkg.adultActivities = band(cost.adultActivities);
-    pkg.childActivities = band(cost.childActivities);
-    pkg.groupActivity = band(cost.groupActivity, p.quoteRoundTo);
+    pkg.activityCapacity = [...capacities][0] ?? included[0].capacity;
+    pkg.adultActivities = band(total('adult'));
+    pkg.childActivities = band(total('child'));
+    pkg.groupActivity = band(total('group'), p.quoteRoundTo);
     pkg.tollsAndParking = band(cost.tollsAndParking);
   }
   if (!groundOnly) {

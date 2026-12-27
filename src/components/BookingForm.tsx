@@ -1,12 +1,18 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown, Download, Heart, RotateCcw } from 'lucide-react';
+import { ArrowDown, Check, Download, Heart, Pencil, Plus, RotateCcw, X } from 'lucide-react';
 import type { BookingSelection } from '@/types/booking';
 import { PricingCalculator } from '@/utils/pricing-calculator';
-import { catalog, destination, formatPrice, localDate, maxRooms, pricing, roomsFor, suggestedRooms } from '@/utils/travel';
+import { catalog, destination, formatPrice, guestsPerRoom, localDate, maxRooms, pricing, roomsFor, suggestedRooms } from '@/utils/travel';
 import { draftKey, loadDraft, savedEstimate } from '@/utils/booking-draft';
+import { customisations, priceChange, quote, resetItinerary, tripDays, withPackages } from '@/utils/itinerary';
+import ChoiceDialog, { type Choice } from './ChoiceDialog';
+import CountField from './CountField';
+import ItineraryDays, { type TripPart } from './ItineraryDays';
+import PriceChange from './PriceChange';
 
 const calculator = new PricingCalculator(pricing);
 
@@ -24,15 +30,21 @@ export default function BookingForm({ initialSelection, initialError, restoreSav
   const totalDays = selection.selectedPackages.reduce((sum, id) => sum + destination.availablePackages[id].duration, 0);
   const nights = Math.max(0, totalDays - 1);
   const estimate = useMemo(() => {
-    if (!selection.startDate || !selection.selectedPackages.length) return { price: null, error: '' };
+    if (!selection.selectedPackages.length) return { price: null, error: '' };
     try {
-      if (selection.startDate < localDate()) throw new Error('Choose a travel date today or later.');
-      return { price: calculator.calculatePrice(selection), error: '' };
+      if (selection.startDate && selection.startDate < localDate()) throw new Error('Choose a travel date today or later.');
+      return { price: quote(selection), error: '' };
     } catch (error) {
       return { price: null, error: error instanceof Error ? error.message : 'The estimate could not be calculated.' };
     }
   }, [selection]);
   const price = estimate.price;
+  // Without a date the total is a typical normal-season price, so it cannot be saved as an estimate yet.
+  const ready = Boolean(price && selection.startDate);
+  const [choosing, setChoosing] = useState<TripPart | null>(null);
+  const [pickingJourney, setPickingJourney] = useState(false);
+  const journeys = catalog.packages.filter(trip => selection.selectedPackages.includes(trip.id));
+  const changes = customisations(selection);
 
   function update<K extends keyof BookingSelection>(key: K, value: BookingSelection[K]) {
     setFeedback({ message: '', error: false });
@@ -50,15 +62,50 @@ export default function BookingForm({ initialSelection, initialError, restoreSav
     setChosenRooms(ownRoomChoice({ ...selection, numberOfRooms: rooms }));
   }
 
-  function toggle(key: 'selectedPackages' | 'addOns', id: string) {
-    update(key, selection[key].includes(id) ? selection[key].filter(item => item !== id) : [...selection[key], id]);
+  function change(next: BookingSelection) {
+    setFeedback({ message: '', error: false });
+    setSelection(next);
   }
+
+  function withAddOn(id: string): BookingSelection {
+    return { ...selection, addOns: selection.addOns.includes(id) ? selection.addOns.filter(item => item !== id) : [...selection.addOns, id] };
+  }
+
+  function chooseJourney(id: string) {
+    change(withPackages(selection, [id]));
+    setPickingJourney(false);
+  }
+
+  const parts: Record<TripPart, { title: string; note: string; selected: string; choices: () => Choice[]; select: (id: string) => BookingSelection }> = {
+    stay: {
+      title: 'Choose your stay', note: 'Applies to every night of the trip. Room categories are indicative; hotels are confirmed separately.', selected: selection.accommodation,
+      select: id => ({ ...selection, accommodation: id }),
+      choices: () => catalog.stays.map(stay => {
+        const option = destination.accommodationOptions[stay.id];
+        return { id: stay.id, title: option.name, description: stay.description, detail: `${formatPrice(option.roomRate.price)} per room per night · extra bed ${formatPrice(option.extraBedRate.price)}`, change: priceChange(selection, { ...selection, accommodation: stay.id }) };
+      }),
+    },
+    ride: {
+      title: 'Choose your ride', note: 'Applies to the whole trip, with a driver. We add another vehicle when your group needs one.', selected: selection.cab || 'sedan',
+      select: id => ({ ...selection, cab: id }),
+      choices: () => catalog.cabs.map(cab => {
+        const option = destination.transportOptions[cab.id];
+        const count = Math.ceil((selection.numberOfPeople + selection.numberOfChildren) / option.capacity);
+        return { id: cab.id, title: option.name, description: option.description, detail: `${option.capacity} seats · ${count} ${count === 1 ? 'vehicle' : 'vehicles'} for your group`, image: { src: cab.image, alt: cab.imageAlt, position: cab.imagePosition }, change: priceChange(selection, { ...selection, cab: cab.id }) };
+      }),
+    },
+    meals: {
+      title: 'Choose your meals', note: 'A full meal plan covers every day and replaces any meals already included.', selected: selection.meals,
+      select: id => ({ ...selection, meals: id }),
+      choices: () => Object.entries(destination.mealOptions).map(([id, meal]) => ({ id, title: meal.name, description: meal.description, detail: id === 'included' ? undefined : `${formatPrice(meal.pricePerDay)} per adult per day`, change: priceChange(selection, { ...selection, meals: id }) })),
+    },
+  };
 
   function applyCoupon() {
     try {
       const code = coupon.trim().toUpperCase();
       if (!code) throw new Error('Enter a coupon code.');
-      calculator.calculatePrice({ ...selection, appliedCoupon: code });
+      quote({ ...selection, appliedCoupon: code });
       update('appliedCoupon', code);
       setCoupon('');
       setCouponError('');
@@ -68,7 +115,7 @@ export default function BookingForm({ initialSelection, initialError, restoreSav
   }
 
   function save() {
-    if (!price) return;
+    if (!ready) return;
     try {
       localStorage.setItem(draftKey, JSON.stringify(savedEstimate(selection)));
       setFeedback({ message: 'Estimate saved on this device. You can restore it here later. No reservation has been made.', error: false, saved: true });
@@ -83,6 +130,7 @@ export default function BookingForm({ initialSelection, initialError, restoreSav
       if (!draft) throw new Error('There is no saved estimate on this device yet.');
       setSelection(draft);
       setChosenRooms(ownRoomChoice(draft));
+      setPickingJourney(false);
       setCouponError('');
       setFeedback({ message: 'Saved choices restored. Your estimate has been recalculated using the current rates.', error: false });
     } catch (error) {
@@ -95,7 +143,7 @@ export default function BookingForm({ initialSelection, initialError, restoreSav
   }, [restoreSaved, restore]);
 
   function download() {
-    if (!price) return;
+    if (!price || !ready) return;
     const text = [
       'PURI TOURS - INDICATIVE TRIP ESTIMATE', `Generated: ${localDate()}`,
       `Travel date: ${selection.startDate}`, `Travellers: ${selection.numberOfPeople} adults, ${selection.numberOfChildren} children`,
@@ -103,7 +151,10 @@ export default function BookingForm({ initialSelection, initialError, restoreSav
       `Stay: ${destination.accommodationOptions[selection.accommodation].name}; ${selection.numberOfRooms} requested rooms`,
       `Cab: ${selection.cab ? destination.transportOptions[selection.cab].name : 'Package standard'}; ${price.vehicleCount} vehicle(s)`,
       `Meals: ${destination.mealOptions[selection.meals].name}`,
-      `Extras: ${selection.addOns.map(id => destination.addOnServices[id].name).join(', ') || 'None'}`,
+      `Extras: ${selection.addOns.map(id => destination.addOnServices[id].name).join(', ') || 'None'}`, '',
+      'ITINERARY',
+      ...tripDays(selection).map(day => `Day ${day.number} (${day.date}) ${day.title}: ${[...day.included.filter(sight => !sight.dropped), ...day.extra].map(sight => sight.info.name).join(', ') || 'Free day'}`),
+      `Your changes: ${changes.join('; ') || 'None'}`, '',
       `Sightseeing and activity allowance: ${formatPrice(price.basePackagePrice)}`, `Accommodation: ${formatPrice(price.accommodationPrice)}`,
       `Private transport and route allowances: ${formatPrice(price.transportPrice)}`, `Meals: ${formatPrice(price.mealPrice)}`,
       `Trip coordination: ${formatPrice(price.coordinationPrice)}`,
@@ -131,37 +182,56 @@ export default function BookingForm({ initialSelection, initialError, restoreSav
 
   return <>
     <div className="notice" style={{ marginBottom: 25 }}>Your own Odisha, without the guesswork. These are indicative estimates, not live availability. No payment or reservation is made here.</div>
+    <section className="trip-basics" aria-label="Trip basics">
+      <div className="field"><label htmlFor="travel-date">Travel date</label><input id="travel-date" type="date" min={localDate()} value={selection.startDate} onChange={e => update('startDate', e.target.value)} required /></div>
+      <CountField label="Adults" min={1} max={50} value={selection.numberOfPeople} onChange={value => update('numberOfPeople', value)} />
+      <CountField label="Children under 11" min={0} max={20} value={selection.numberOfChildren} onChange={value => update('numberOfChildren', value)} />
+      <CountField label="Rooms" min={suggestedRooms(selection.numberOfPeople, selection.numberOfChildren)} max={maxRooms} disabled={!nights && journeys.length > 0} value={selection.numberOfRooms} onChange={chooseRooms}
+        note={!nights && journeys.length ? 'Not needed for a day trip.' : `Up to ${guestsPerRoom} guests per room. The third gets an extra bed.`} />
+    </section>
     <div className="planner-layout">
       <div className="planner-form">
-        <section className="form-panel"><h2><span>01</span>Start with the essentials</h2><div className="field-grid">
-          <label className="field">Travel date<input type="date" min={localDate()} value={selection.startDate} onChange={e => update('startDate', e.target.value)} required /></label>
-          <label className="field">Adults<input type="number" min={1} max={50} value={selection.numberOfPeople} onChange={e => update('numberOfPeople', Number(e.target.value))} /></label>
-          <label className="field">Children under 11<input type="number" min={0} max={20} value={selection.numberOfChildren} onChange={e => update('numberOfChildren', Number(e.target.value))} /><small>Reduced meal and activity rates. Children still need vehicle seats and room space.</small></label>
-          <label className="field">Rooms<input type="number" min={Math.ceil((selection.numberOfPeople + selection.numberOfChildren) / 3)} max={maxRooms} disabled={!nights} value={selection.numberOfRooms} onChange={e => chooseRooms(Number(e.target.value))} /><small>Suggested at two adults per room. Fewer rooms add a third-guest bed. Every requested room is charged.</small></label>
-        </div></section>
-        <section className="form-panel"><h2><span>02</span>Choose your journey</h2><p className="inline-note">Combine journeys sequentially. Durations add together; route transfers need operator confirmation.</p><div className="choice-list">
-          {catalog.packages.map(trip => {
+        {journeys.length > 0 && !pickingJourney ? <>
+          <div className="trip-heading"><div><span className="eyebrow">YOUR READY ITINERARY</span><h2>{journeys.map(trip => trip.title).join(' + ')}</h2><p>{totalDays} {totalDays === 1 ? 'day' : 'days'} · {nights} {nights === 1 ? 'night' : 'nights'}. Remove, add or change anything below and watch the price update.</p></div>
+            <button type="button" className="text-link" onClick={() => setPickingJourney(true)}><Pencil size={14} />Change journey</button></div>
+          <ItineraryDays selection={selection} vehicles={price?.vehicleCount ?? null} onChange={change} onChoose={setChoosing} />
+          <section className="day-card" aria-label="Trip extras"><header><div><h3>Make it special</h3><p>Optional extras for the whole trip</p></div></header>
+            <ul className="sights">{Object.entries(destination.addOnServices).map(([id, addon]) => {
+              const chosen = selection.addOns.includes(id);
+              return <li className={chosen ? 'added' : ''} key={id}>{chosen ? <Check size={19} /> : <Plus size={19} />}<div><h4>{addon.name}</h4><p>{addon.description}</p></div>
+                <button type="button" className="row-action" aria-label={`${chosen ? 'Remove' : 'Add'} ${addon.name}`} onClick={() => change(withAddOn(id))}>{chosen ? <X size={14} /> : <Plus size={14} />}{chosen ? 'Remove' : 'Add'}<PriceChange amount={priceChange(selection, withAddOn(id))} /></button></li>;
+            })}</ul></section>
+          <details className="day-card more-journeys"><summary><Plus size={16} />Make the trip longer<span>Join another journey</span></summary>
+            <p className="inline-note">Journeys run one after the other. Transfers between them need operator confirmation.</p>
+            <ul className="sights">{catalog.packages.map(trip => {
+              const chosen = selection.selectedPackages.includes(trip.id);
+              if (chosen && journeys.length === 1) return null;
+              const next = withPackages(selection, chosen ? selection.selectedPackages.filter(id => id !== trip.id) : [...selection.selectedPackages, trip.id]);
+              const days = destination.availablePackages[trip.id].duration;
+              return <li className={chosen ? 'added' : ''} key={trip.id}><div><h4>{trip.title}</h4><p>{days} {days === 1 ? 'day' : 'days'} · {destination.availablePackages[trip.id].description}</p></div>
+                <button type="button" className="row-action" aria-label={`${chosen ? 'Remove' : 'Add'} ${trip.title}`} onClick={() => change(next)}>{chosen ? <X size={14} /> : <Plus size={14} />}{chosen ? 'Remove' : 'Add'}<PriceChange amount={priceChange(selection, next)} /></button></li>;
+            })}</ul></details>
+        </> : <section aria-label="Choose a journey"><div className="trip-heading"><div><h2>Pick a journey to start with</h2><p>Each one opens as a ready day-by-day itinerary. You can change every part of it.</p></div>
+          {journeys.length > 0 && <button type="button" className="text-link" onClick={() => setPickingJourney(false)}>Keep current journey</button>}</div>
+          {!journeys.length && changes.length > 0 && <p className="notice">Already chosen: {changes.join(', ')}.</p>}
+          <ul className="journey-list">{catalog.packages.map(trip => {
             const rate = destination.availablePackages[trip.id];
-            return <label className="choice" key={trip.id}><input type="checkbox" checked={selection.selectedPackages.includes(trip.id)} onChange={() => toggle('selectedPackages', trip.id)} /><span><b>{trip.title}</b><small>{rate.duration} days · {rate.description}</small></span><strong>{formatPrice(rate.basePricePerPerson)}<br /><small>/ adult, twin share</small></strong></label>;
-          })}
-        </div></section>
-        <section className="form-panel"><h2><span>03</span>Find your comfort</h2><div className="field-grid">
-          <label className="field">Stay category<select value={selection.accommodation} disabled={!nights} onChange={e => update('accommodation', e.target.value)}>{catalog.stays.map(stay => <option value={stay.id} key={stay.id}>{stay.category} - {destination.accommodationOptions[stay.id].name}</option>)}</select><small>{nights ? 'Room-only rates × rooms × nights, plus any third-guest beds. No duplicate package room charge.' : 'No overnight stay is needed for a day trip.'}</small></label>
-          <label className="field">Your ride<select value={selection.cab || 'sedan'} onChange={e => update('cab', e.target.value)}>{Object.entries(destination.transportOptions).map(([id, cab]) => <option key={id} value={id}>{cab.name} · {cab.capacity} seats</option>)}</select><small>Vehicle count, route mileage, hours, overnight driver allowance and estimated tolls are included.</small></label>
-          <label className="field">Meal plan<select value={selection.meals} onChange={e => update('meals', e.target.value)}>{Object.entries(destination.mealOptions).map(([id, meal]) => <option value={id} key={id}>{meal.name}{id !== 'included' && ` (${formatPrice(meal.pricePerDay)} / adult / day)`}</option>)}</select><small>Full-trip plans replace included meals, not added twice. Confirm menus and meal timings.</small></label>
-        </div><p className="inline-note">Hotel and vehicle categories are illustrative. Specific properties, models, room occupancy and amenities require confirmation.</p></section>
-        <section className="form-panel"><h2><span>04</span>A little something extra</h2><div className="choice-list">
-          {Object.entries(destination.addOnServices).map(([id, addon]) => <label className="choice" key={id}><input type="checkbox" checked={selection.addOns.includes(id)} onChange={() => toggle('addOns', id)} /><span><b>{addon.name}</b><small>{addon.description}</small></span><strong>{formatPrice(addon.rate.price)}<br /><small>/ {addon.unit} / {addon.capacity} guests</small></strong></label>)}
-        </div></section>
-        <a className="price-bar" href="#trip-estimate"><span>{price ? <><small>Trip estimate before GST</small><strong>{formatPrice(price.finalTotal)}</strong></> : estimate.error ? 'Check your trip details' : 'Choose a date and journey for a price'}</span><span>{price ? 'See breakdown' : 'View estimate'}<ArrowDown size={16} /></span></a>
+            return <li key={trip.id}><button type="button" aria-label={`Start with ${trip.title}`} onClick={() => chooseJourney(trip.id)}>
+              <span className="journey-photo"><Image src={trip.image} alt="" fill sizes="(max-width: 640px) 120px, 180px" /></span>
+              <span className="journey-text"><b>{trip.title}</b><span>{rate.duration} {rate.duration === 1 ? 'day' : 'days'} · {rate.description}</span></span>
+              <span className="journey-price"><strong>{formatPrice(rate.basePricePerPerson)}</strong><span>per adult, 2 sharing</span></span></button></li>;
+          })}</ul></section>}
+        <a className="price-bar" href="#trip-estimate"><span>{price ? <><small>{ready ? 'Trip estimate before GST' : 'Typical price before GST'}</small><strong>{formatPrice(price.finalTotal)}</strong></> : estimate.error ? 'Check your trip details' : 'Choose a journey for a price'}</span><span>{price ? 'See breakdown' : 'View estimate'}<ArrowDown size={16} /></span></a>
       </div>
       <aside className="estimate-panel" id="trip-estimate" aria-label="Trip estimate">
         <span className="eyebrow">YOUR JOURNEY, AT A GLANCE</span><h2>A little closer to Odisha.</h2>
         <button className="text-link" onClick={restore}><RotateCcw size={14} />Restore saved estimate</button>
         {feedback.message && <div role={feedback.error ? 'alert' : 'status'} className={`notice ${feedback.error ? 'error' : 'success'}`}>{feedback.message}{feedback.saved && <> <Link href="/saved">See it on your Saved page</Link></>}</div>}
         {estimate.error && <div role="alert" className="notice error">{estimate.error}</div>}
+        {price && !ready && <p className="notice" role="status">This is a typical price. Add your travel date for an exact estimate you can save.</p>}
+        {changes.length > 0 && journeys.length > 0 && <div className="trip-changes"><b>Your changes</b><ul>{changes.map(item => <li key={item}>{item}</li>)}</ul><button type="button" className="text-link" onClick={() => change(resetItinerary(selection))}><RotateCcw size={14} />Reset to the original itinerary</button></div>}
         {price ? <>
-          <p className="estimate-meta">{totalDays} days · {nights} nights · {selection.numberOfPeople + selection.numberOfChildren} travellers<br />{pricing.seasonalPricing[calculator.getSeason(selection.startDate)].name}<br />{price.vehicleCount} {destination.transportOptions[selection.cab || 'sedan'].name} vehicle(s) · {price.routeDetails.totalKilometres} planned km<br />{price.roomDetails.totalRooms} room(s) · {price.roomDetails.extraBeds} extra bed(s) · {price.routeDetails.mealDays} meal-plan day(s)</p>
+          <p className="estimate-meta">{totalDays} days · {nights} nights · {selection.numberOfPeople + selection.numberOfChildren} travellers<br />{ready ? pricing.seasonalPricing[calculator.getSeason(selection.startDate)].name : 'Typical normal-season price'}<br />{price.vehicleCount} {destination.transportOptions[selection.cab || 'sedan'].name} vehicle(s) · {price.routeDetails.totalKilometres} planned km<br />{price.roomDetails.totalRooms} room(s) · {price.roomDetails.extraBeds} extra bed(s) · {price.routeDetails.mealDays} meal-plan day(s)</p>
           <div className="estimate-rows" aria-live="polite">
             <div><span>Sightseeing & activities</span><strong>{formatPrice(price.basePackagePrice)}</strong></div>
             <div><span>Rooms & extra beds</span><strong>{formatPrice(price.accommodationPrice)}</strong></div>
@@ -175,14 +245,16 @@ export default function BookingForm({ initialSelection, initialError, restoreSav
             {price.couponDiscount > 0 && <div><span>Coupon savings</span><strong>-{formatPrice(price.couponDiscount)}</strong></div>}
           </div>
           {price.discountLimited && <p className="notice" role="status">Offers are capped for this itinerary and applied in {formatPrice(pricing.pricingPolicy.roundTo)} increments. Only the savings shown above apply.{selection.appliedCoupon && price.couponDiscount === 0 ? ' This coupon adds no further saving after group discounts.' : ''}</p>}
-          <div className="estimate-total" aria-live="polite"><div>Trip estimate<small>Before GST · {formatPrice(price.pricePerPerson)} average / traveller</small></div><strong data-testid="estimate-total">{formatPrice(price.finalTotal)}</strong></div>
-        </> : !estimate.error && <p>Select a travel date and at least one journey to see your detailed estimate.</p>}
+          <div className="estimate-total" aria-live="polite"><div>{ready ? 'Trip estimate' : 'Typical price'}<small>Before GST · {formatPrice(price.pricePerPerson)} average / traveller</small></div><strong data-testid="estimate-total">{formatPrice(price.finalTotal)}</strong></div>
+        </> : !estimate.error && <p>Pick a journey to see its itinerary and price.</p>}
         {selection.appliedCoupon ? <p className="inline-note">Coupon: {selection.appliedCoupon} <button className="text-link" onClick={() => { update('appliedCoupon', undefined); setCouponError(''); }}>Remove coupon</button></p> : <div className="coupon-row"><input aria-label="Coupon code" placeholder="Have a coupon?" value={coupon} onChange={e => setCoupon(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') applyCoupon(); }} /><button disabled={!price} onClick={applyCoupon}>Apply</button></div>}
         {couponError && <p role="alert" className="notice error">{couponError}</p>}
-        <button className="button" disabled={!price} onClick={save}><Heart size={16} />Save my estimate</button>
-        <button className="button button-outline" disabled={!price} onClick={download}><Download size={16} />Download trip summary</button>
+        <button className="button" disabled={!ready} onClick={save}><Heart size={16} />Save my estimate</button>
+        <button className="button button-outline" disabled={!ready} onClick={download}><Download size={16} />Download trip summary</button>
         <p>GST is excluded. Prices include estimated route, driver, parking and activity allowances; costs beyond these allowances, festival rates and supplier minimum mileage require a revised quote. This is not a confirmed booking.</p>
       </aside>
     </div>
+    {choosing && <ChoiceDialog key={choosing} title={parts[choosing].title} note={parts[choosing].note} choices={parts[choosing].choices()} selected={parts[choosing].selected}
+      onSelect={id => change(parts[choosing].select(id))} onClose={() => setChoosing(null)} />}
   </>;
 }

@@ -13,7 +13,17 @@ export interface TravelPackage {
   destinations: string[];
   image: string;
   label: string;
+  days: { title: string; place: string }[];
   itinerary: string[];
+}
+
+export interface TravelActivity {
+  id: string;
+  name: string;
+  place: string;
+  description: string;
+  /** Weekdays it is usually closed, 0 = Sunday. */
+  closedOn?: number[];
 }
 
 export interface TravelCatalog {
@@ -22,6 +32,7 @@ export interface TravelCatalog {
   photoCredits: { title: string; author: string; source: string; license: string; licenseUrl: string }[];
   destinations: TravelDestination[];
   packages: TravelPackage[];
+  activities: TravelActivity[];
   stays: { id: string; title: string; category: string; description: string }[];
   cabs: {
     id: string;

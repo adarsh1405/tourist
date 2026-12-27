@@ -37,7 +37,9 @@ export function parseDraft(value: unknown): BookingSelection {
       !Array.isArray(draft.selectedPackages) || !draft.selectedPackages.every(id => typeof id === 'string') ||
       !Array.isArray(draft.addOns) || !draft.addOns.every(id => typeof id === 'string') ||
       (draft.cab !== undefined && typeof draft.cab !== 'string') ||
-      (draft.appliedCoupon !== undefined && typeof draft.appliedCoupon !== 'string')) {
+      (draft.appliedCoupon !== undefined && typeof draft.appliedCoupon !== 'string') ||
+      ['removedActivities', 'addedActivities'].some(key => draft[key] !== undefined &&
+        !(Array.isArray(draft[key]) && draft[key].every(id => typeof id === 'string')))) {
     throw new Error('The saved estimate has an unsupported format.');
   }
   // Runtime field checks above precede the domain validation in the calculator.

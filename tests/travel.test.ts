@@ -3,8 +3,10 @@ import { test } from 'node:test';
 import { validateData } from '../scripts/validate-data';
 import { buildPricingConfig, groundCosts, marginReport, validateGroundCosts } from '../scripts/pricing-model';
 import { catalog, filterPackages, isValidDate, localDate, pricing, roomsFor, suggestedRooms, withQuery } from '../src/utils/travel';
-import { calculateCharges, chargeTotal, PricingCalculator, referenceSelection } from '../src/utils/pricing-calculator';
+import { activityKey, calculateCharges, chargeTotal, maxDayHours, plannedDays, PricingCalculator, referenceSelection } from '../src/utils/pricing-calculator';
 import { parseDraft, savedEstimate } from '../src/utils/booking-draft';
+import { customisations, priceChange, quote, resetItinerary, toggleActivity, tripDays, withPackages } from '../src/utils/itinerary';
+import { tripDate } from '../src/utils/dates';
 import type { BookingSelection } from '../src/types/booking';
 
 const calculator = new PricingCalculator(pricing);
@@ -214,8 +216,11 @@ test('invalid cost assumptions fail before public tariffs are written', () => {
   Reflect.deleteProperty(missingMeal.meals.included, 'childDay');
   assert.throws(() => buildPricingConfig(pricing, missingMeal), /meals.included.childDay/);
   const missingActivity = structuredClone(groundCosts);
-  Reflect.deleteProperty(missingActivity.packages['golden-triangle'], 'adultActivities');
-  assert.throws(() => buildPricingConfig(pricing, missingActivity), /golden-triangle.adultActivities/);
+  Reflect.deleteProperty(missingActivity.activities['konark-temple'], 'adult');
+  assert.throws(() => buildPricingConfig(pricing, missingActivity), /activities.konark-temple.adult/);
+  const unknownSight = structuredClone(groundCosts);
+  unknownSight.packages['golden-triangle'].dailyOptions[0].push('missing');
+  assert.throws(() => buildPricingConfig(pricing, unknownSight), /Unknown activity/);
   const config = structuredClone(pricing);
   config.destinations.puri.transportOptions.sedan.capacity = 0;
   assert.throws(() => buildPricingConfig(config), /Invalid cab capacity/);
@@ -259,8 +264,8 @@ test('saved estimates reject the old pricing model and validate new selections',
 });
 
 test('suggested rooms follow the group both ways and always fit everyone', () => {
-  assert.deepEqual([1, 2, 3, 4, 6, 24, 50].map(adults => suggestedRooms(adults, 0)), [1, 1, 2, 2, 3, 12, 24]);
-  assert.equal(suggestedRooms(2, 1), 1, 'a child uses the third-guest bed');
+  assert.deepEqual([1, 2, 3, 4, 6, 24, 50].map(adults => suggestedRooms(adults, 0)), [1, 1, 1, 2, 2, 8, 17]);
+  assert.equal(suggestedRooms(2, 1), 1, 'one room sleeps three');
   assert.equal(suggestedRooms(2, 2), 2);
   assert.equal(suggestedRooms(0, 0), 1);
   for (let adults = 1; adults <= 50; adults++) {
@@ -283,4 +288,83 @@ test('planner links include only the details that were provided', () => {
   assert.equal(withQuery('/plan', {}), '/plan');
   assert.equal(withQuery('/plan', { package: 'konark-tour', date: '', adults: null }), '/plan?package=konark-tour');
   assert.equal(withQuery('/plan', { date: '2030-11-10', adults: '6' }), '/plan?date=2030-11-10&adults=6');
+});
+
+test('the ready itinerary costs exactly the advertised package price', () => {
+  for (const trip of catalog.packages) {
+    const selection = referenceSelection(trip.id);
+    assert.equal(quote(selection).finalTotal, pricing.destinations.puri.availablePackages[trip.id].basePricePerPerson * 2);
+    assert.equal(tripDays(selection).length, trip.days.length);
+    assert.deepEqual(customisations(selection), []);
+  }
+});
+
+test('removing and adding sights changes activities, driving hours and distance', () => {
+  const beach = toggleActivity(base, 'removedActivities', activityKey('golden-triangle', 0, 'puri-beach'));
+  // 40 rupee cost per adult is credited at 55 (rounded down); the day drops to 6.5 hours, already inside the cab allowance.
+  assert.equal(quote(beach).basePackagePrice, 870 - 55 * 2);
+  assert.equal(quote(beach).transportPrice, quote(base).transportPrice);
+  const village = toggleActivity(base, 'addedActivities', activityKey('golden-triangle', 0, 'raghurajpur'));
+  assert.equal(quote(village).basePackagePrice, 870 + 190 * 2);
+  assert.equal(quote(village).transportPrice - quote(base).transportPrice, 145 * 2.5 + 15 * 20);
+  assert.equal(quote(village).routeDetails.totalKilometres, 340);
+  assert.equal(priceChange(base, village), quote(village).finalTotal - 20650);
+  assert.deepEqual(toggleActivity(village, 'addedActivities', activityKey('golden-triangle', 0, 'raghurajpur')).addedActivities, []);
+  const boat = { ...referenceSelection('chilika-tour'), numberOfPeople: 7, numberOfRooms: 3 };
+  const noBoat = toggleActivity(boat, 'removedActivities', activityKey('chilika-tour', 0, 'chilika-boat'));
+  assert.equal(quote(boat).basePackagePrice - quote(noBoat).basePackagePrice, 7 * 100 + 2 * 3550);
+});
+
+test('every single itinerary change keeps the margins and never produces a negative charge', () => {
+  let cases = 0;
+  for (const trip of catalog.packages) for (const [adults, children] of [[1, 0], [2, 1], [7, 2], [50, 20]]) for (const startDate of ['2030-03-15', '2030-07-15', '2030-11-15']) {
+    const start = { ...referenceSelection(trip.id), numberOfPeople: adults, numberOfChildren: children, numberOfRooms: suggestedRooms(adults, children), startDate };
+    const days = plannedDays(pricing, start);
+    const everythingRemoved = { ...start, removedActivities: days.flatMap(day => day.included.map(item => item.key)) };
+    const variants = [everythingRemoved,
+      ...days.flatMap(day => day.included.map(item => ({ ...start, removedActivities: [item.key] }))),
+      ...days.flatMap(day => day.options.filter(item => day.hours + item.rate.hours <= maxDayHours).map(item => ({ ...start, addedActivities: [item.key] })))];
+    for (const selection of variants) {
+      const report = marginReport(pricing, selection);
+      assert(report.quote.basePackagePrice >= 0);
+      assert(report.margin >= .20 - 1e-9, `${trip.id}: ${JSON.stringify(selection)}`);
+      const capped = marginReport(pricing, { ...selection, appliedCoupon: quote(selection).finalTotal >= 5000 ? 'WELCOME10' : undefined });
+      assert(capped.margin >= .20 - 1e-9);
+      cases++;
+    }
+  }
+  assert(cases > 400);
+});
+
+test('overfull days and unknown itinerary changes are rejected', () => {
+  const day = plannedDays(pricing, base)[2];
+  const full = { ...base, addedActivities: day.options.map(item => item.key) };
+  assert.throws(() => calculator.calculatePrice(full), /too full/);
+  assert.equal(priceChange(base, full), null);
+  const roomy = tripDays({ ...base, addedActivities: [activityKey('golden-triangle', 2, 'caves'), activityKey('golden-triangle', 2, 'kala-bhoomi')] })[2];
+  assert(roomy.options.every(option => !option.fits));
+  for (const change of [{ removedActivities: ['golden-triangle/0/missing'] }, { addedActivities: ['golden-triangle/0/puri-beach'] },
+    { addedActivities: ['konark-tour/0/konark-lights'] }, { removedActivities: ['golden-triangle/0/puri-beach', 'golden-triangle/0/puri-beach'] }]) {
+    assert.throws(() => calculator.calculatePrice({ ...base, ...change }), /no longer available/);
+  }
+});
+
+test('itinerary edits follow the journey, survive saving and can be reset', () => {
+  const edited: BookingSelection = { ...base, selectedPackages: ['golden-triangle', 'konark-tour'], cab: 'suv',
+    removedActivities: [activityKey('golden-triangle', 0, 'puri-beach')], addedActivities: [activityKey('konark-tour', 0, 'konark-lights')] };
+  assert.deepEqual(parseDraft(savedEstimate(edited)), edited);
+  assert.deepEqual(customisations(edited), ['Removed Golden Beach', 'Added Evening light and sound show', 'Ride: Family SUV']);
+  const single = withPackages(edited, ['golden-triangle']);
+  assert.equal(single.removedActivities?.length, 1);
+  assert.deepEqual(single.addedActivities, []);
+  assert.deepEqual(customisations(resetItinerary(edited)), []);
+  assert.throws(() => parseDraft(savedEstimate({ ...edited, addedActivities: 'bad' as unknown as string[] })), /unsupported format/);
+});
+
+test('itinerary dates roll over months and flag usual closing days', () => {
+  assert.deepEqual(tripDate('2030-12-31', 1), { weekday: 3, label: 'Wed, 1 Jan' });
+  // 15 March 2030 is a Friday, when the Konark museum is usually closed.
+  const friday = tripDays(referenceSelection('konark-tour'))[0];
+  assert.equal(friday.included.find(item => item.id === 'konark-museum')?.closed, true);
+  assert.equal(tripDays({ ...referenceSelection('konark-tour'), startDate: '2030-03-16' })[0].included.some(item => item.closed), false);
 });

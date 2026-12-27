@@ -25,15 +25,17 @@ export function filterPackages(category: string, place: string, budget: number, 
 
 export const maxRooms = 24;
 
-/** Adults share twin rooms; children use a third-guest bed before another room is added. */
+export const guestsPerRoom = 3;
+
+/** One room sleeps three: a double bed plus a charged extra bed for the third guest. */
 export function suggestedRooms(adults: number, children: number) {
-  return Math.min(maxRooms, Math.max(1, Math.ceil(adults / 2), Math.ceil((adults + children) / 3)));
+  return Math.min(maxRooms, Math.max(1, Math.ceil((adults + children) / guestsPerRoom)));
 }
 
 /** Follow the group size, or keep the traveller's own room choice when it can fit everyone. */
 export function roomsFor(adults: number, children: number, chosen: number | null) {
   if (chosen === null) return suggestedRooms(adults, children);
-  return Math.max(chosen, Math.min(maxRooms, Math.ceil((adults + children) / 3)));
+  return Math.max(chosen, suggestedRooms(adults, children));
 }
 
 export interface TripDetails {

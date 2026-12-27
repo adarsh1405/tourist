@@ -33,5 +33,5 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
     numberOfChildren: 0, numberOfRooms: suggestedRooms(validAdults ? adults : 2, 0),
     startDate, season: 'normal', cab,
   };
-  return <div className="container page-section"><div className="page-intro"><Link href="/#packages" className="back-link"><ArrowLeft size={15} />Back to the journeys</Link><br /><span className="eyebrow">A JOURNEY THAT FEELS LIKE YOU</span><h1>Let&apos;s make it your Odisha.</h1><p>Pick your places, your people and your little comforts. We&apos;ll bring the numbers together.</p></div><BookingForm key={JSON.stringify([initialSelection, restoreSaved])} initialSelection={initialSelection} initialError={errors.join(' ')} restoreSaved={restoreSaved} /></div>;
+  return <div className="container page-section"><div className="page-intro"><Link href="/#packages" className="back-link"><ArrowLeft size={15} />Back to the journeys</Link><br /><span className="eyebrow">A JOURNEY THAT FEELS LIKE YOU</span><h1>Let&apos;s make it your Odisha.</h1><p>Start with a ready itinerary, then swap the sights, stay, ride and meals until it feels right.</p></div><BookingForm key={JSON.stringify([initialSelection, restoreSaved])} initialSelection={initialSelection} initialError={errors.join(' ')} restoreSaved={restoreSaved} /></div>;
 }

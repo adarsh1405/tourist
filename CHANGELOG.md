@@ -1,5 +1,15 @@
 # Updates
 
+## 2026-12-27 - Customisable day-by-day itinerary
+
+- The planner now opens a ready itinerary for the chosen journey. Travellers can remove or add sights each day, change the stay, ride and meals, add extras or join another journey. Every option shows its exact effect on the total.
+- Split each package's activity allowance into individually priced sights. The included sights add up to the previous allowances, so package prices are unchanged. Costs for optional sights are new planning estimates and need checking against real suppliers.
+- Limit days with added sights to 13 hours, and flag sights that are usually closed on the chosen date.
+- One room now sleeps three by default, with a charged extra bed for the third guest.
+- Traveller and room boxes are steppers that no longer accept leading zeros, letters or an empty value.
+- Show a typical normal-season price before a date is chosen; saving and downloading need a date.
+- Saved estimates and the downloaded summary include itinerary changes.
+
 ## 2026-12-27 - Real photographs of Puri
 
 - Replaced the AI-generated scenes with Creative Commons photographs: Jagannath Temple (homepage), Rath Yatra, Puri fishing boats, Lingaraj Temple and a painted Raghurajpur house.

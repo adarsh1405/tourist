@@ -1,5 +1,17 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { catalog, destination } from '../../src/utils/travel';
+
+async function choose(page: Page, part: 'stay' | 'ride' | 'meals', option: string) {
+  await page.getByRole('button', { name: `Change ${part}, day 1`, exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: `Select ${option}`, exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+}
+
+async function startJourney(page: Page, title = 'The Odisha Golden Triangle') {
+  await page.getByRole('button', { name: `Start with ${title}`, exact: true }).click();
+}
+
+const dayOne = (page: Page) => page.getByRole('region', { name: 'Day 1', exact: true });
 
 test('homepage loads real images without runtime errors or horizontal overflow', async ({ page }, testInfo) => {
   const errors: string[] = [];
@@ -80,12 +92,14 @@ test('cab and stay filters show ranges and selected choices reach planner', asyn
   await expect(page.getByRole('heading', { name: 'No options in this range' })).toBeVisible();
   await page.getByRole('button', { name: 'Reset filters', exact: true }).click();
   await page.locator('.comfort-card').filter({ hasText: 'Premium MPV' }).getByRole('link', { name: 'Choose this ride' }).click();
-  await expect(page.getByLabel('Your ride')).toHaveValue('premium');
+  await startJourney(page);
+  await expect(dayOne(page)).toContainText('Premium MPV');
   await page.goto('/#comfort');
   await page.getByLabel('Comfort budget').selectOption('4000');
   await expect(page.locator('.comfort-card')).toHaveCount(2);
   await page.locator('.comfort-card').filter({ hasText: 'A little extra comfort' }).getByRole('link', { name: 'Choose this comfort' }).click();
-  await expect(page.getByLabel('Stay category')).toHaveValue('deluxe-premium');
+  await startJourney(page);
+  await expect(dayOne(page)).toContainText('Deluxe Premium');
 });
 
 test('cab photo section displays four loaded vehicle photos and selects each ride', async ({ page }, testInfo) => {
@@ -105,7 +119,8 @@ test('cab photo section displays four loaded vehicle photos and selects each rid
     await expect.poll(() => card.getByRole('img').evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
     await expect(card).toContainText(`Up to ${destination.transportOptions[cab.id].capacity} travellers`);
     await card.getByRole('link', { name: `Plan with ${cab.title}` }).click();
-    await expect(page.getByLabel('Your ride')).toHaveValue(cab.id);
+    await startJourney(page);
+    await expect(dayOne(page)).toContainText(destination.transportOptions[cab.id].name);
     await page.goto('/#cabs');
   }
   await fleet.locator('summary').filter({ hasText: 'Vehicle photo credits & licenses' }).click();
@@ -119,8 +134,8 @@ test('cab photo section displays four loaded vehicle photos and selects each rid
 test('estimate calculates, applies coupons, persists and downloads', async ({ page }) => {
   await page.goto('/plan?package=golden-triangle&date=2030-03-15');
   await expect(page.getByTestId('estimate-total')).toHaveText('₹20,650');
-  await page.getByLabel('Stay category').selectOption('deluxe-premium');
-  await page.getByLabel('Your ride').selectOption('suv');
+  await choose(page, 'stay', 'Deluxe Premium');
+  await choose(page, 'ride', 'Family SUV');
   await expect(page.getByTestId('estimate-total')).toHaveText('₹25,400');
   await page.getByLabel('Coupon code').fill('WELCOME10');
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
@@ -143,14 +158,14 @@ test('estimate calculates, applies coupons, persists and downloads', async ({ pa
   await page.goto('/plan');
   await page.getByRole('button', { name: 'Restore saved estimate' }).click();
   await expect(page.getByTestId('estimate-total')).toHaveText('₹23,850');
-  await expect(page.getByLabel('Your ride')).toHaveValue('suv');
+  await expect(dayOne(page)).toContainText('Family SUV');
 });
 
 test('room counts change the actual quote and full meal plans replace package meals', async ({ page }) => {
   await page.goto('/plan?package=golden-triangle&date=2030-03-15');
   await page.getByRole('spinbutton', { name: /^Rooms/ }).fill('2');
   await expect(page.getByTestId('estimate-total')).toHaveText('₹25,050');
-  await page.getByLabel('Meal plan', { exact: false }).selectOption('vegetarian');
+  await choose(page, 'meals', 'Vegetarian meal plan');
   await expect(page.getByTestId('estimate-total')).toHaveText('₹25,050');
   await page.getByRole('spinbutton', { name: /^Rooms/ }).fill('1');
   await page.getByRole('spinbutton', { name: /^Children under 11/ }).fill('1');
@@ -160,7 +175,7 @@ test('room counts change the actual quote and full meal plans replace package me
 
 test('large groups get valid room counts, enough vehicles and an explicit exhausted-offer notice', async ({ page }) => {
   await page.goto('/plan?package=golden-triangle&date=2030-03-15&adults=50');
-  await expect(page.getByRole('spinbutton', { name: /^Rooms/ })).toHaveValue('24');
+  await expect(page.getByRole('spinbutton', { name: /^Rooms/ })).toHaveValue('17');
   await expect(page.getByRole('button', { name: 'Save my estimate' })).toBeEnabled();
   await expect(page.locator('.estimate-meta')).toContainText(`13 ${destination.transportOptions.sedan.name} vehicle(s)`);
   await page.getByLabel('Coupon code').fill('WELCOME10');
@@ -226,7 +241,7 @@ test('lowering the group size removes the rooms it added and keeps a chosen room
   const adults = page.getByLabel('Adults', { exact: true });
   const rooms = page.getByRole('spinbutton', { name: /^Rooms/ });
   await adults.fill('24');
-  await expect(rooms).toHaveValue('12');
+  await expect(rooms).toHaveValue('8');
   await adults.fill('2');
   await expect(rooms).toHaveValue('1');
   await expect(page.getByTestId('estimate-total')).toHaveText('₹20,650');
@@ -238,7 +253,7 @@ test('lowering the group size removes the rooms it added and keeps a chosen room
 });
 
 test('the same group gets the same price from a link and from the form', async ({ page }) => {
-  for (const [adults, total] of [['3', '₹27,400'], ['6', '₹48,450']]) {
+  for (const [adults, total] of [['3', '₹24,450'], ['6', '₹46,950']]) {
     await page.goto(`/plan?package=golden-triangle&date=2030-03-15&adults=${adults}`);
     await expect(page.getByTestId('estimate-total')).toHaveText(total);
     await page.goto('/plan?package=golden-triangle&date=2030-03-15');
@@ -267,11 +282,13 @@ test('search details survive the tour page, cab and stay links', async ({ page }
   await search();
   await page.locator('.comfort-card').getByRole('link', { name: 'Choose this comfort' }).nth(1).click();
   await expectDetails();
-  await expect(page.getByLabel('Stay category')).toHaveValue(catalog.stays[1].id);
+  await startJourney(page);
+  await expect(dayOne(page)).toContainText(destination.accommodationOptions[catalog.stays[1].id].name);
   await search();
   await page.locator('.fleet-card').getByRole('link', { name: `Plan with ${catalog.cabs[1].title}` }).click();
   await expectDetails();
-  await expect(page.getByLabel('Your ride')).toHaveValue(catalog.cabs[1].id);
+  await startJourney(page);
+  await expect(dayOne(page)).toContainText(destination.transportOptions[catalog.cabs[1].id].name);
 });
 
 test('a saved estimate appears on the Saved page, reopens in the planner and can be removed', async ({ page }, testInfo) => {
@@ -335,16 +352,18 @@ test('legacy booking links work directly, before scripts load and after the page
 });
 
 test('planner keeps the live price in view on mobile and links to the breakdown', async ({ page }, testInfo) => {
-  await page.goto('/plan?package=golden-triangle');
+  await page.goto('/plan');
   const bar = page.locator('.price-bar');
   if (testInfo.project.name !== 'mobile') {
     await expect(bar).toBeHidden();
     return;
   }
-  await expect(bar).toContainText('Choose a date and journey');
+  await expect(bar).toContainText('Choose a journey');
+  await startJourney(page);
+  await expect(bar).toContainText('Typical price');
   await page.getByLabel('Travel date', { exact: true }).fill('2030-03-15');
   await expect(bar).toContainText('₹20,650');
-  await page.getByLabel('Your ride').selectOption('suv');
+  await choose(page, 'ride', 'Family SUV');
   await expect(bar).toBeInViewport();
   await expect(bar).toContainText((await page.getByTestId('estimate-total').textContent())!);
   await bar.click();
@@ -367,4 +386,81 @@ test('visible text stays readable and standalone links are easy to tap', async (
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), path).toBe(true);
   }
+});
+
+test('number boxes never show leading zeros, letters or an empty value', async ({ page }) => {
+  await page.goto('/plan?package=golden-triangle&date=2030-03-15');
+  const rooms = page.getByRole('spinbutton', { name: 'Rooms', exact: true });
+  const adults = page.getByLabel('Adults', { exact: true });
+  await rooms.press('Home');
+  await rooms.pressSequentially('0');
+  await expect(rooms).toHaveValue('1');
+  await rooms.fill('02');
+  await expect(rooms).toHaveValue('2');
+  await adults.fill('');
+  await adults.pressSequentially('04');
+  await expect(adults).toHaveValue('4');
+  await adults.fill('-3abc');
+  await expect(adults).toHaveValue('3');
+  await adults.fill('');
+  await adults.blur();
+  await expect(adults).toHaveValue('3');
+  await adults.fill('99');
+  await adults.blur();
+  await expect(adults).toHaveValue('50');
+});
+
+test('one room sleeps three before another room is needed', async ({ page }) => {
+  await page.goto('/plan?package=golden-triangle&date=2030-03-15');
+  const rooms = page.getByRole('spinbutton', { name: 'Rooms', exact: true });
+  await page.getByRole('button', { name: 'More adults' }).click();
+  await expect(page.getByLabel('Adults', { exact: true })).toHaveValue('3');
+  await expect(rooms).toHaveValue('1');
+  await expect(page.locator('.estimate-meta')).toContainText('1 room(s) · 1 extra bed(s)');
+  await expect(page.getByRole('button', { name: 'Fewer rooms' })).toBeDisabled();
+  await page.getByRole('button', { name: 'More adults' }).click();
+  await expect(rooms).toHaveValue('2');
+});
+
+test('the ready itinerary can be customised and every price change matches the total', async ({ page }) => {
+  await page.goto('/plan?package=golden-triangle&date=2030-03-15');
+  const amount = async () => Number((await page.getByTestId('estimate-total').textContent())!.replace(/\D/g, ''));
+  await expect(page.locator('.day-card[id^="day-"]')).toHaveCount(3);
+  await expect(dayOne(page)).toContainText('Fri, 15 Mar');
+  await dayOne(page).locator('summary').click();
+  for (const name of ['Remove Golden Beach, day 1', 'Add Old Town heritage walk, day 1', 'Add Expert Local Guide']) {
+    const button = page.getByRole('button', { name, exact: true });
+    const text = (await button.locator('.price-change').textContent())!;
+    const expected = await amount() + Number(text.replace(/\D/g, '')) * (text.startsWith('−') ? -1 : 1);
+    await button.click();
+    await expect.poll(amount).toBe(expected);
+  }
+  const panel = page.getByRole('complementary', { name: 'Trip estimate' });
+  await expect(panel).toContainText('Removed Golden Beach');
+  await expect(panel).toContainText('Added Old Town heritage walk');
+  const customised = await amount();
+  await page.getByRole('button', { name: 'Save my estimate' }).click();
+  await panel.getByRole('button', { name: 'Reset to the original itinerary' }).click();
+  await expect(page.getByTestId('estimate-total')).toHaveText('₹20,650');
+  await page.goto('/plan?restore=1');
+  await expect.poll(amount).toBe(customised);
+  await expect(page.getByRole('button', { name: 'Add back Golden Beach, day 1', exact: true })).toBeVisible();
+});
+
+test('planner starts from a journey, shows a typical price without a date and can be extended', async ({ page }) => {
+  await page.goto('/plan');
+  await startJourney(page, 'Chasing the sun in Konark');
+  await expect(page.getByTestId('estimate-total')).toHaveText('₹9,800');
+  await expect(page.getByText('This is a typical price')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save my estimate' })).toBeDisabled();
+  await page.getByLabel('Travel date', { exact: true }).fill('2030-03-15');
+  await expect(page.getByRole('button', { name: 'Save my estimate' })).toBeEnabled();
+  await expect(dayOne(page)).toContainText('Usually closed on Fridays');
+  await page.locator('.more-journeys summary').click();
+  await page.getByRole('button', { name: 'Add A little pause in Puri', exact: true }).click();
+  await expect(page.locator('.day-card[id^="day-"]')).toHaveCount(4);
+  await page.getByRole('button', { name: 'Change journey' }).click();
+  await startJourney(page, 'A day in the temple city');
+  await expect(page.locator('.day-card[id^="day-"]')).toHaveCount(1);
+  await expect(page.getByRole('spinbutton', { name: 'Rooms', exact: true })).toBeDisabled();
 });

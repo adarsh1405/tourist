@@ -169,7 +169,43 @@
           "tollsAndParking": {
             "price": 1155,
             "minimumPrice": 1080
-          }
+          },
+          "dailyActivities": [
+            [
+              "jagannath-temple",
+              "puri-beach"
+            ],
+            [
+              "konark-temple",
+              "konark-museum",
+              "chandrabhaga"
+            ],
+            [
+              "chilika-boat"
+            ],
+            [
+              "lingaraj",
+              "mukteshwar",
+              "caves",
+              "dhauli"
+            ]
+          ],
+          "dailyOptions": [
+            [
+              "heritage-walk",
+              "sand-museum",
+              "raghurajpur"
+            ],
+            [
+              "konark-lights"
+            ],
+            [
+              "sunset-boat"
+            ],
+            [
+              "kala-bhoomi"
+            ]
+          ]
         },
         "cultural-heritage": {
           "name": "Cultural Heritage Tour",
@@ -210,7 +246,32 @@
           "tollsAndParking": {
             "price": 505,
             "minimumPrice": 475
-          }
+          },
+          "dailyActivities": [
+            [
+              "puri-market",
+              "puri-beach"
+            ],
+            [
+              "raghurajpur"
+            ],
+            [
+              "pipili"
+            ]
+          ],
+          "dailyOptions": [
+            [
+              "jagannath-temple",
+              "heritage-walk"
+            ],
+            [
+              "pattachitra-workshop"
+            ],
+            [
+              "dhauli",
+              "caves"
+            ]
+          ]
         },
         "puri-night-stay": {
           "name": "Puri Night Stay with Temple Visit",
@@ -250,7 +311,25 @@
           "tollsAndParking": {
             "price": 360,
             "minimumPrice": 340
-          }
+          },
+          "dailyActivities": [
+            [
+              "puri-beach"
+            ],
+            [
+              "jagannath-temple"
+            ]
+          ],
+          "dailyOptions": [
+            [
+              "heritage-walk",
+              "puri-market",
+              "sand-museum"
+            ],
+            [
+              "raghurajpur"
+            ]
+          ]
         },
         "chilika-tour": {
           "name": "Chilika Lake Tour",
@@ -290,7 +369,24 @@
           "tollsAndParking": {
             "price": 580,
             "minimumPrice": 540
-          }
+          },
+          "dailyActivities": [
+            [
+              "chilika-boat"
+            ],
+            [
+              "chilika-birding"
+            ]
+          ],
+          "dailyOptions": [
+            [
+              "sunset-boat"
+            ],
+            [
+              "raghurajpur",
+              "puri-beach"
+            ]
+          ]
         },
         "konark-tour": {
           "name": "Konark Sun Temple Tour",
@@ -330,7 +426,25 @@
           "tollsAndParking": {
             "price": 435,
             "minimumPrice": 405
-          }
+          },
+          "dailyActivities": [
+            [
+              "konark-temple",
+              "konark-museum"
+            ],
+            [
+              "chandrabhaga"
+            ]
+          ],
+          "dailyOptions": [
+            [
+              "konark-lights"
+            ],
+            [
+              "raghurajpur",
+              "puri-beach"
+            ]
+          ]
         },
         "bhubaneswar-tour": {
           "name": "Bhubaneswar Temple Tour",
@@ -367,7 +481,21 @@
           "tollsAndParking": {
             "price": 290,
             "minimumPrice": 270
-          }
+          },
+          "dailyActivities": [
+            [
+              "lingaraj",
+              "mukteshwar",
+              "dhauli",
+              "caves"
+            ]
+          ],
+          "dailyOptions": [
+            [
+              "kala-bhoomi",
+              "nandankanan"
+            ]
+          ]
         },
         "golden-triangle": {
           "name": "Golden Triangle (Puri-Konark-Bhubaneswar)",
@@ -409,7 +537,38 @@
           "tollsAndParking": {
             "price": 865,
             "minimumPrice": 810
-          }
+          },
+          "dailyActivities": [
+            [
+              "jagannath-temple",
+              "puri-beach"
+            ],
+            [
+              "konark-temple",
+              "chandrabhaga"
+            ],
+            [
+              "lingaraj",
+              "mukteshwar"
+            ]
+          ],
+          "dailyOptions": [
+            [
+              "heritage-walk",
+              "sand-museum",
+              "raghurajpur"
+            ],
+            [
+              "konark-museum",
+              "konark-lights"
+            ],
+            [
+              "caves",
+              "dhauli",
+              "kala-bhoomi",
+              "pipili"
+            ]
+          ]
         }
       },
       "accommodationOptions": {
@@ -574,6 +733,659 @@
         "perTravellerDay": {
           "price": 60,
           "minimumPrice": 55
+        }
+      },
+      "activities": {
+        "jagannath-temple": {
+          "hours": 2,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 90,
+            "minimumPrice": 85
+          },
+          "child": {
+            "price": 45,
+            "minimumPrice": 45
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 85,
+              "minimumPrice": 80
+            },
+            "child": {
+              "price": 40,
+              "minimumPrice": 40
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "puri-beach": {
+          "hours": 1.5,
+          "extraKilometres": 5,
+          "capacity": 6,
+          "adult": {
+            "price": 60,
+            "minimumPrice": 55
+          },
+          "child": {
+            "price": 30,
+            "minimumPrice": 30
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 55,
+              "minimumPrice": 50
+            },
+            "child": {
+              "price": 25,
+              "minimumPrice": 25
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "puri-market": {
+          "hours": 1.5,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 45,
+            "minimumPrice": 45
+          },
+          "child": {
+            "price": 25,
+            "minimumPrice": 25
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 40,
+              "minimumPrice": 40
+            },
+            "child": {
+              "price": 20,
+              "minimumPrice": 20
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "heritage-walk": {
+          "hours": 2,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 435,
+            "minimumPrice": 405
+          },
+          "child": {
+            "price": 220,
+            "minimumPrice": 205
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 430,
+              "minimumPrice": 400
+            },
+            "child": {
+              "price": 215,
+              "minimumPrice": 200
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "sand-museum": {
+          "hours": 1,
+          "extraKilometres": 10,
+          "capacity": 6,
+          "adult": {
+            "price": 90,
+            "minimumPrice": 85
+          },
+          "child": {
+            "price": 45,
+            "minimumPrice": 45
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 85,
+              "minimumPrice": 80
+            },
+            "child": {
+              "price": 40,
+              "minimumPrice": 40
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "konark-temple": {
+          "hours": 2,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 145,
+            "minimumPrice": 135
+          },
+          "child": {
+            "price": 75,
+            "minimumPrice": 70
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 140,
+              "minimumPrice": 130
+            },
+            "child": {
+              "price": 70,
+              "minimumPrice": 65
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "konark-museum": {
+          "hours": 1,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 75,
+            "minimumPrice": 70
+          },
+          "child": {
+            "price": 40,
+            "minimumPrice": 35
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 70,
+              "minimumPrice": 65
+            },
+            "child": {
+              "price": 35,
+              "minimumPrice": 30
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "chandrabhaga": {
+          "hours": 1,
+          "extraKilometres": 5,
+          "capacity": 6,
+          "adult": {
+            "price": 45,
+            "minimumPrice": 45
+          },
+          "child": {
+            "price": 25,
+            "minimumPrice": 25
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 40,
+              "minimumPrice": 40
+            },
+            "child": {
+              "price": 20,
+              "minimumPrice": 20
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "konark-lights": {
+          "hours": 1.5,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 90,
+            "minimumPrice": 85
+          },
+          "child": {
+            "price": 45,
+            "minimumPrice": 45
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 85,
+              "minimumPrice": 80
+            },
+            "child": {
+              "price": 40,
+              "minimumPrice": 40
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "chilika-boat": {
+          "hours": 3,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 105,
+            "minimumPrice": 95
+          },
+          "child": {
+            "price": 55,
+            "minimumPrice": 50
+          },
+          "group": {
+            "price": 3600,
+            "minimumPrice": 3400
+          },
+          "credit": {
+            "adult": {
+              "price": 100,
+              "minimumPrice": 90
+            },
+            "child": {
+              "price": 50,
+              "minimumPrice": 45
+            },
+            "group": {
+              "price": 3550,
+              "minimumPrice": 3350
+            }
+          }
+        },
+        "chilika-birding": {
+          "hours": 1.5,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 45,
+            "minimumPrice": 45
+          },
+          "child": {
+            "price": 25,
+            "minimumPrice": 25
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 40,
+              "minimumPrice": 40
+            },
+            "child": {
+              "price": 20,
+              "minimumPrice": 20
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "sunset-boat": {
+          "hours": 1.5,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "child": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "group": {
+            "price": 2200,
+            "minimumPrice": 2050
+          },
+          "credit": {
+            "adult": {
+              "price": 0,
+              "minimumPrice": 0
+            },
+            "child": {
+              "price": 0,
+              "minimumPrice": 0
+            },
+            "group": {
+              "price": 2150,
+              "minimumPrice": 2000
+            }
+          }
+        },
+        "lingaraj": {
+          "hours": 1,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 45,
+            "minimumPrice": 45
+          },
+          "child": {
+            "price": 25,
+            "minimumPrice": 25
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 40,
+              "minimumPrice": 40
+            },
+            "child": {
+              "price": 20,
+              "minimumPrice": 20
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "mukteshwar": {
+          "hours": 1,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 60,
+            "minimumPrice": 55
+          },
+          "child": {
+            "price": 30,
+            "minimumPrice": 30
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 55,
+              "minimumPrice": 50
+            },
+            "child": {
+              "price": 25,
+              "minimumPrice": 25
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "dhauli": {
+          "hours": 1,
+          "extraKilometres": 10,
+          "capacity": 6,
+          "adult": {
+            "price": 30,
+            "minimumPrice": 30
+          },
+          "child": {
+            "price": 15,
+            "minimumPrice": 15
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 25,
+              "minimumPrice": 25
+            },
+            "child": {
+              "price": 10,
+              "minimumPrice": 10
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "caves": {
+          "hours": 1.5,
+          "extraKilometres": 10,
+          "capacity": 6,
+          "adult": {
+            "price": 90,
+            "minimumPrice": 85
+          },
+          "child": {
+            "price": 45,
+            "minimumPrice": 45
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 85,
+              "minimumPrice": 80
+            },
+            "child": {
+              "price": 40,
+              "minimumPrice": 40
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "kala-bhoomi": {
+          "hours": 1.5,
+          "extraKilometres": 10,
+          "capacity": 6,
+          "adult": {
+            "price": 120,
+            "minimumPrice": 110
+          },
+          "child": {
+            "price": 60,
+            "minimumPrice": 55
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 115,
+              "minimumPrice": 105
+            },
+            "child": {
+              "price": 55,
+              "minimumPrice": 50
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "nandankanan": {
+          "hours": 3,
+          "extraKilometres": 30,
+          "capacity": 6,
+          "adult": {
+            "price": 220,
+            "minimumPrice": 205
+          },
+          "child": {
+            "price": 110,
+            "minimumPrice": 105
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 215,
+              "minimumPrice": 200
+            },
+            "child": {
+              "price": 105,
+              "minimumPrice": 100
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "raghurajpur": {
+          "hours": 2.5,
+          "extraKilometres": 30,
+          "capacity": 6,
+          "adult": {
+            "price": 190,
+            "minimumPrice": 175
+          },
+          "child": {
+            "price": 95,
+            "minimumPrice": 90
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 185,
+              "minimumPrice": 175
+            },
+            "child": {
+              "price": 90,
+              "minimumPrice": 85
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "pattachitra-workshop": {
+          "hours": 2,
+          "extraKilometres": 0,
+          "capacity": 6,
+          "adult": {
+            "price": 720,
+            "minimumPrice": 675
+          },
+          "child": {
+            "price": 505,
+            "minimumPrice": 475
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 715,
+              "minimumPrice": 670
+            },
+            "child": {
+              "price": 500,
+              "minimumPrice": 470
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
+        },
+        "pipili": {
+          "hours": 1,
+          "extraKilometres": 10,
+          "capacity": 6,
+          "adult": {
+            "price": 75,
+            "minimumPrice": 70
+          },
+          "child": {
+            "price": 40,
+            "minimumPrice": 35
+          },
+          "group": {
+            "price": 0,
+            "minimumPrice": 0
+          },
+          "credit": {
+            "adult": {
+              "price": 70,
+              "minimumPrice": 65
+            },
+            "child": {
+              "price": 35,
+              "minimumPrice": 30
+            },
+            "group": {
+              "price": 0,
+              "minimumPrice": 0
+            }
+          }
         }
       }
     }

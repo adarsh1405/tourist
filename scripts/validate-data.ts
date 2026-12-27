@@ -71,8 +71,18 @@ export function validateData() {
     assert(Number.isInteger(rate.duration) && rate.duration >= 1, `Invalid duration: ${trip.id}`);
     assert.equal(trip.itinerary.length, rate.duration, `Itinerary must have one entry per day: ${trip.id}`);
     trip.itinerary.forEach(day => text(day, 'Itinerary day'));
+    assert.equal(trip.days.length, rate.duration, `Day titles must have one entry per day: ${trip.id}`);
+    trip.days.forEach(day => { text(day.title, 'Day title'); text(day.place, 'Day place'); });
     assert(rate.inclusions.length > 0, `Missing inclusions: ${trip.id}`);
     rate.inclusions.forEach(item => text(item, 'Inclusion'));
+  }
+  unique(catalog.activities, 'activity');
+  assert.deepEqual(catalog.activities.map(activity => activity.id).sort(), Object.keys(destination.activities).sort(), 'Catalog and ground-cost activity IDs must match');
+  for (const activity of catalog.activities) {
+    text(activity.name, 'Activity name');
+    text(activity.place, 'Activity place');
+    text(activity.description, 'Activity description');
+    assert((activity.closedOn ?? []).every(day => Number.isInteger(day) && day >= 0 && day <= 6), `Invalid closed day: ${activity.id}`);
   }
   assert.deepEqual(catalog.stays.map(stay => stay.id).sort(), Object.keys(destination.accommodationOptions).sort(), 'Catalog and accommodation IDs must match');
   for (const stay of catalog.stays) {

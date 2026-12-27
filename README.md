@@ -10,6 +10,7 @@ A responsive Odisha travel discovery and estimation platform built with Next.js 
 - Compare four stay categories and four cab categories; filter by reference price and passenger capacity.
 - Browse a dedicated cab photo section for Sedan, SUV, Innova and Minibus, with seating, features, indicative daily rates and links to the selected planner category.
 - Save favourite journeys locally on the current browser.
+- Start from a ready day-by-day itinerary, then remove or add sights and change the stay, ride and meals. Each option shows its exact effect on the trip total.
 - Build cost-based itemised estimates with actual rooms, extra beds, vehicles, route mileage/hours, meals, experiences, coordination, seasonal adjustments and protected discounts.
 - Save/restore an estimate on the current device and download an itemised text summary.
 - Dedicated package pages use the same pricing source as discovery and estimates.
@@ -51,7 +52,7 @@ No component edits are needed for routine content or rate updates:
 ### Safe publishing workflow
 
 1. Edit the appropriate JSON; update the cost `reviewedAt` or catalog `updatedAt` date as appropriate. Record negotiated, tax-aware procurement costs rather than customer selling prices.
-2. Keep package IDs identical between `packages` and `destinations.puri.availablePackages`. Every package needs one itinerary entry per day.
+2. Keep package IDs identical between `packages` and `destinations.puri.availablePackages`. Every package needs one itinerary entry and one `days` title per day. Sights are listed per day in `dailyActivities` (included) and `dailyOptions` (extras) in the cost file; their IDs must match `activities` in the catalog, which holds names, descriptions and usual closing days.
 3. Keep stay IDs identical between `stays` and `accommodationOptions`.
 4. Put licensed images in [public/images/](public/images/) and use paths beginning `/images/`. Supply descriptive destination copy; destination images also use it as alternative text. Credit Creative Commons photos (stored in `public/images/places/`) in `photoCredits`; they are listed on the gallery page.
 5. Run `make prices`, then `make pricing-report`. Inspect both the proposed tariffs and margin report. Run `make verify && make test-e2e` before publishing.
@@ -87,10 +88,11 @@ Supplier costs and the margin policy are not imported into browser code. Public 
 
 - Package `basePricePerPerson` is a generated **normal-season, two-adult reference**: one standard double room and one private sedan. It is not multiplied by every party size. A solo guest still pays for their room/vehicle.
 - Combining packages adds days sequentially; nights = total days minus one, including connecting nights. Confirm route transfers separately.
-- All requested rooms are charged for every overnight, including standard accommodation. Rooms are double occupancy; each third guest adds a bed charge. Maximum three guests per room. Day-only trips have no room/bed/driver-overnight charge.
+- All requested rooms are charged for every overnight, including standard accommodation. One room sleeps three: a double bed plus a charged extra bed for the third guest. The planner suggests the fewest rooms that fit the group. Day-only trips have no room/bed/driver-overnight charge.
 - Children count as full occupants for rooms and vehicles. Configured child rates apply only to meals and activities, not a blanket 50% trip discount.
 - Required vehicles = ceiling of all travellers / seating capacity. Transport includes base days, excess daily kilometres/hours, driver overnight allowances and per-vehicle estimated tolls/parking.
 - Current cab day allowances are 80 km / 8 hours, including fuel and a daytime driver allowance. Unused mileage/hours cannot offset another day's excess. Additional hours and kilometres can both apply.
+- Each sight has its own adult, child and group cost, visit hours and any detour. Removing one credits its price (rounded down) and hours; adding one charges its price, hours and kilometres. A day with added sights is limited to 13 hours.
 - Included meals charge only package-included meal days. Full-trip vegetarian/mixed plans **replace**, not add to, included meals. Stays are room-only.
 - Boats, guides and experiences scale in whole groups by their configured capacities. Coordination covers a per-trip and per-traveller/day allocation.
 - Peak (Oct-Feb): rooms +25%, transport +10%. Normal (Mar-Jun, Sep): no adjustment. Off-season (Jul-Aug): rooms -10%; transport unchanged. Meals/activities/coordination/extras do not receive a blanket seasonal multiplier. Season comes from the travel date.
@@ -119,7 +121,7 @@ Planner links accept `package`, `stay`, `cab`, `date` (YYYY-MM-DD) and `adults` 
 
 ## Tests and checks
 
-- [Unit tests](tests/travel.test.ts): independent itemised cost fixtures, rooms/beds, seats, daily route overages, meal replacement, group capacities, seasonal adjustments, capped offers, versioned drafts, regeneration and 6,048 scenarios asserting both the 25% target and 20% floor.
+- [Unit tests](tests/travel.test.ts): independent itemised cost fixtures, rooms/beds, seats, daily route overages, meal replacement, group capacities, seasonal adjustments, capped offers, versioned drafts, regeneration and 6,048 scenarios asserting both the 25% target and 20% floor, and every single itinerary change against the 20% floor.
 - [Browser tests](tests/e2e/travel.spec.ts): desktop/mobile discovery, no page overflow, real image loading, saved trips, filters, option handoff, exact displayed totals, downloadable summary contents, restored estimates, route prices, error messages, gallery focus/escape, mobile navigation, legacy links and reduced motion.
 - [Data validator](scripts/validate-data.ts): ground-cost schema, generated-price consistency, IDs, cross-references, itinerary length, local assets/licensing metadata, rate bands, capacities and coupons. Invalid or missing costs fail before tariff generation.
 

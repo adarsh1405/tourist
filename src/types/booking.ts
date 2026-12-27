@@ -17,6 +17,19 @@ export interface BasePackage {
     groupActivity: PriceBand;
     activityCapacity: number;
     tollsAndParking: PriceBand;
+    dailyActivities: string[][];
+    dailyOptions: string[][];
+}
+
+export interface ActivityRate {
+    hours: number;
+    extraKilometres: number;
+    capacity: number;
+    adult: PriceBand;
+    child: PriceBand;
+    group: PriceBand;
+    /** What removing an included activity takes off the price; rounded down so margins hold. */
+    credit: { adult: PriceBand; child: PriceBand; group: PriceBand };
 }
 
 export interface AccommodationOption {
@@ -64,6 +77,7 @@ export interface AddOnService {
 export interface Destination {
     name: string;
     description: string;
+    activities: Record<string, ActivityRate>;
     availablePackages: Record<string, BasePackage>;
     accommodationOptions: Record<string, AccommodationOption>;
     mealOptions: Record<string, MealOption>;
@@ -116,6 +130,9 @@ export interface BookingSelection {
     season: string;
     appliedCoupon?: string;
     cab?: string;
+    /** Itinerary changes as `packageId/dayIndex/activityId`. */
+    removedActivities?: string[];
+    addedActivities?: string[];
 }
 
 export interface TripCharges {

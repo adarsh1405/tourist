@@ -1,4 +1,4 @@
-import type { PricingConfig, BookingSelection, PriceBand, PriceBreakdown, TripCharges } from '../types/booking';
+import type { ActivityRate, PricingConfig, BookingSelection, PriceBand, PriceBreakdown, TripCharges } from '../types/booking';
 import { isValidDate, localDate } from './dates';
 
 export function roundUp(amount: number, step: number) {
@@ -14,6 +14,36 @@ export function referenceSelection(packageId: string): BookingSelection {
     };
 }
 
+/** Longest day we plan, including driving, so added sights stay realistic. */
+export const maxDayHours = 13;
+
+export function activityKey(packageId: string, day: number, activityId: string) {
+    return `${packageId}/${day}/${activityId}`;
+}
+
+/** Every day of the trip with its sights after the traveller's changes. */
+export function plannedDays(config: PricingConfig, selection: BookingSelection) {
+    const destination = config.destinations[selection.destination];
+    const removed = new Set(selection.removedActivities);
+    const added = new Set(selection.addedActivities);
+    return selection.selectedPackages.flatMap(packageId => {
+        const pkg = destination.availablePackages[packageId];
+        return pkg.dailyActivities.map((ids, day) => {
+            const sight = (id: string) => ({ id, key: activityKey(packageId, day, id), rate: destination.activities[id] });
+            const included = ids.map(sight);
+            const options = pkg.dailyOptions[day].map(sight);
+            const dropped = included.filter(item => removed.has(item.key));
+            const extra = options.filter(item => added.has(item.key));
+            return {
+                packageId, day, included, options, dropped, extra,
+                kilometres: pkg.dailyKilometres[day] + extra.reduce((sum, item) => sum + item.rate.extraKilometres, 0),
+                hours: pkg.dailyHours[day] + extra.reduce((sum, item) => sum + item.rate.hours, 0) -
+                    dropped.reduce((sum, item) => sum + item.rate.hours, 0),
+            };
+        });
+    });
+}
+
 export function tripQuantities(config: PricingConfig, selection: BookingSelection) {
     const destination = config.destinations[selection.destination];
     const packages = selection.selectedPackages.map(id => destination.availablePackages[id]);
@@ -21,10 +51,11 @@ export function tripQuantities(config: PricingConfig, selection: BookingSelectio
     const nights = Math.max(0, days - 1);
     const travellers = selection.numberOfPeople + selection.numberOfChildren;
     const cab = destination.transportOptions[selection.cab || 'sedan'];
-    const kilometres = packages.flatMap(pkg => pkg.dailyKilometres);
-    const hours = packages.flatMap(pkg => pkg.dailyHours);
+    const plan = plannedDays(config, selection);
+    const kilometres = plan.map(day => day.kilometres);
+    const hours = plan.map(day => day.hours);
     return {
-        packages, days, nights, travellers, cab,
+        packages, plan, days, nights, travellers, cab,
         rooms: nights ? selection.numberOfRooms : 0,
         extraBeds: nights ? Math.max(0, travellers - selection.numberOfRooms * 2) : 0,
         vehicles: Math.ceil(travellers / cab.capacity),
@@ -40,11 +71,17 @@ export function calculateCharges(config: PricingConfig, selection: BookingSelect
     const q = tripQuantities(config, selection);
     const stay = destination.accommodationOptions[selection.accommodation];
     const meals = destination.mealOptions[selection.meals];
+    const activityPrice = ({ rate }: { rate: ActivityRate }, bands: Pick<ActivityRate, 'adult' | 'child' | 'group'>) =>
+        bands.adult[field] * selection.numberOfPeople + bands.child[field] * selection.numberOfChildren +
+        bands.group[field] * Math.ceil(q.travellers / rate.capacity);
+    const activityChanges = q.plan.reduce((sum, day) => sum +
+        day.extra.reduce((total, item) => total + activityPrice(item, item.rate), 0) -
+        day.dropped.reduce((total, item) => total + activityPrice(item, item.rate.credit), 0), 0);
     return {
         basePackagePrice: q.packages.reduce((sum, pkg) => sum +
             pkg.adultActivities[field] * selection.numberOfPeople +
             pkg.childActivities[field] * selection.numberOfChildren +
-            pkg.groupActivity[field] * Math.ceil(q.travellers / pkg.activityCapacity), 0),
+            pkg.groupActivity[field] * Math.ceil(q.travellers / pkg.activityCapacity), 0) + activityChanges,
         accommodationPrice: q.nights * (stay.roomRate[field] * q.rooms + stay.extraBedRate[field] * q.extraBeds),
         transportPrice: q.vehicles * (
             q.cab.dayRate[field] * q.days +
@@ -91,7 +128,19 @@ export class PricingCalculator {
         if (selection.cab !== undefined && !Object.hasOwn(destination.transportOptions, selection.cab)) {
             throw new Error('Choose an available cab.');
         }
+        const { removedActivities = [], addedActivities = [] } = selection;
+        const known = (lists: 'dailyActivities' | 'dailyOptions') => new Set(selection.selectedPackages.flatMap(id =>
+            destination.availablePackages[id][lists].flatMap((ids, day) => ids.map(activity => activityKey(id, day, activity)))));
+        const included = known('dailyActivities');
+        const optional = known('dailyOptions');
+        if (new Set(removedActivities).size !== removedActivities.length || removedActivities.some(key => !included.has(key)) ||
+            new Set(addedActivities).size !== addedActivities.length || addedActivities.some(key => !optional.has(key))) {
+            throw new Error('One of your itinerary changes is no longer available. Reset the itinerary and choose again.');
+        }
         const q = tripQuantities(this.config, selection);
+        if (q.plan.some(day => day.extra.length > 0 && day.hours > maxDayHours)) {
+            throw new Error('One of your days is too full. Remove a sight from that day first.');
+        }
         if (q.nights && q.rooms * 3 < q.travellers) {
             throw new Error('Choose enough rooms for a maximum of three guests per room.');
         }
