@@ -1,1001 +1,188 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { Listbox, Transition } from '@headlessui/react';
-import { BookingSelection, PriceBreakdown, PricingConfig } from '@/types/booking';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { ArrowDown, Download, Heart, RotateCcw } from 'lucide-react';
+import type { BookingSelection } from '@/types/booking';
 import { PricingCalculator } from '@/utils/pricing-calculator';
-import { Calendar, Users, MapPin, Car, Camera, User, Music, ArrowLeft, Check, ChevronsUpDown, Ticket, ChevronDown, ChevronUp, Bed, Settings } from 'lucide-react';
-import pricingConfigData from '@/data/pricing-config.json';
+import { catalog, destination, formatPrice, localDate, maxRooms, pricing, roomsFor, suggestedRooms } from '@/utils/travel';
+import { draftKey, loadDraft, savedEstimate } from '@/utils/booking-draft';
 
-interface BookingFormProps {
-    onBackToHome: () => void;
+const calculator = new PricingCalculator(pricing);
+
+function ownRoomChoice({ numberOfPeople, numberOfChildren, numberOfRooms }: BookingSelection) {
+  return numberOfRooms === suggestedRooms(numberOfPeople, numberOfChildren) ? null : numberOfRooms;
 }
 
-const BookingForm: React.FC<BookingFormProps> = ({ onBackToHome }) => {
-    const [selection, setSelection] = useState<BookingSelection>({
-        destination: 'puri',
-        selectedPackages: [],
-        accommodation: 'none',
-        meals: 'included',
-        addOns: [],
-        numberOfPeople: 2,
-        numberOfChildren: 0,
-        numberOfRooms: 1,
-        startDate: '',
-        season: 'normal',
-        appliedCoupon: undefined
+export default function BookingForm({ initialSelection, initialError, restoreSaved = false }: { initialSelection: BookingSelection; initialError: string; restoreSaved?: boolean }) {
+  const [selection, setSelection] = useState(initialSelection);
+  // Null until the traveller picks a room count that differs from the suggestion.
+  const [chosenRooms, setChosenRooms] = useState<number | null>(null);
+  const [coupon, setCoupon] = useState('');
+  const [couponError, setCouponError] = useState('');
+  const [feedback, setFeedback] = useState<{ message: string; error: boolean; saved?: boolean }>({ message: initialError, error: Boolean(initialError) });
+  const totalDays = selection.selectedPackages.reduce((sum, id) => sum + destination.availablePackages[id].duration, 0);
+  const nights = Math.max(0, totalDays - 1);
+  const estimate = useMemo(() => {
+    if (!selection.startDate || !selection.selectedPackages.length) return { price: null, error: '' };
+    try {
+      if (selection.startDate < localDate()) throw new Error('Choose a travel date today or later.');
+      return { price: calculator.calculatePrice(selection), error: '' };
+    } catch (error) {
+      return { price: null, error: error instanceof Error ? error.message : 'The estimate could not be calculated.' };
+    }
+  }, [selection]);
+  const price = estimate.price;
+
+  function update<K extends keyof BookingSelection>(key: K, value: BookingSelection[K]) {
+    setFeedback({ message: '', error: false });
+    setSelection(previous => {
+      const next = { ...previous, [key]: value };
+      if (key === 'numberOfPeople' || key === 'numberOfChildren') {
+        next.numberOfRooms = roomsFor(next.numberOfPeople, next.numberOfChildren, chosenRooms);
+      }
+      return next;
     });
+  }
 
-    const [priceBreakdown, setPriceBreakdown] = useState<PriceBreakdown | null>(null);
-    const [couponCode, setCouponCode] = useState<string>('');
-    const [couponError, setCouponError] = useState<string>('');
-    const [couponSuccess, setCouponSuccess] = useState<string>('');
+  function chooseRooms(rooms: number) {
+    update('numberOfRooms', rooms);
+    setChosenRooms(ownRoomChoice({ ...selection, numberOfRooms: rooms }));
+  }
 
-    // State for managing card expansion
-    const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({
-        travelDetails: true,  // Start with travel details expanded since it's most important
-        packages: false,
-        accommodation: false,
-        addOns: false
-    });
+  function toggle(key: 'selectedPackages' | 'addOns', id: string) {
+    update(key, selection[key].includes(id) ? selection[key].filter(item => item !== id) : [...selection[key], id]);
+  }
 
-    // Type cast the imported JSON to our interface
-    const pricingConfig = useMemo(() => pricingConfigData as PricingConfig, []);
-    const calculator = useMemo(() => new PricingCalculator(pricingConfig), [pricingConfig]);
+  function applyCoupon() {
+    try {
+      const code = coupon.trim().toUpperCase();
+      if (!code) throw new Error('Enter a coupon code.');
+      calculator.calculatePrice({ ...selection, appliedCoupon: code });
+      update('appliedCoupon', code);
+      setCoupon('');
+      setCouponError('');
+    } catch (error) {
+      setCouponError(error instanceof Error ? error.message : 'Coupon could not be applied.');
+    }
+  }
 
-    // Auto-detect season when start date changes
-    useEffect(() => {
-        if (selection.startDate) {
-            const detectedSeason = calculator.getSeason(selection.startDate);
-            if (selection.season !== detectedSeason) {
-                setSelection(prev => ({ ...prev, season: detectedSeason }));
-            }
-        }
-    }, [selection.startDate, selection.season, calculator]);
+  function save() {
+    if (!price) return;
+    try {
+      localStorage.setItem(draftKey, JSON.stringify(savedEstimate(selection)));
+      setFeedback({ message: 'Estimate saved on this device. You can restore it here later. No reservation has been made.', error: false, saved: true });
+    } catch {
+      setFeedback({ message: 'Your estimate could not be saved. Enable browser storage or download a copy instead.', error: true });
+    }
+  }
 
-    // Calculate price when relevant selection properties change
-    useEffect(() => {
-        if (selection.startDate && selection.selectedPackages.length > 0) {
-            try {
-                const breakdown = calculator.calculatePrice(selection);
-                setPriceBreakdown(breakdown);
-            } catch (error) {
-                console.error('Error calculating price:', error);
-                setPriceBreakdown(null);
-            }
-        } else {
-            // Reset price breakdown if conditions not met
-            setPriceBreakdown(null);
-        }
-    }, [
-        selection,
-        selection.startDate,
-        selection.selectedPackages,
-        selection.numberOfPeople,
-        selection.numberOfChildren,
-        selection.numberOfRooms,
-        selection.accommodation,
-        selection.meals,
-        selection.addOns,
-        selection.season,
-        selection.appliedCoupon,
-        calculator
-    ]);
+  const restore = useCallback(() => {
+    try {
+      const draft = loadDraft();
+      if (!draft) throw new Error('There is no saved estimate on this device yet.');
+      setSelection(draft);
+      setChosenRooms(ownRoomChoice(draft));
+      setCouponError('');
+      setFeedback({ message: 'Saved choices restored. Your estimate has been recalculated using the current rates.', error: false });
+    } catch (error) {
+      setFeedback({ message: error instanceof Error ? error.message : 'The saved estimate could not be loaded.', error: true });
+    }
+  }, []);
 
-    const handleApplyCoupon = () => {
-        setCouponError('');
-        setCouponSuccess('');
+  useEffect(() => {
+    if (restoreSaved) restore();
+  }, [restoreSaved, restore]);
 
-        if (!couponCode.trim()) {
-            setCouponError('Please enter a coupon code');
-            return;
-        }
+  function download() {
+    if (!price) return;
+    const text = [
+      'PURI TOURS - INDICATIVE TRIP ESTIMATE', `Generated: ${localDate()}`,
+      `Travel date: ${selection.startDate}`, `Travellers: ${selection.numberOfPeople} adults, ${selection.numberOfChildren} children`,
+      `Duration: ${totalDays} days / ${nights} nights`, `Packages: ${selection.selectedPackages.map(id => destination.availablePackages[id].name).join(', ')}`,
+      `Stay: ${destination.accommodationOptions[selection.accommodation].name}; ${selection.numberOfRooms} requested rooms`,
+      `Cab: ${selection.cab ? destination.transportOptions[selection.cab].name : 'Package standard'}; ${price.vehicleCount} vehicle(s)`,
+      `Meals: ${destination.mealOptions[selection.meals].name}`,
+      `Extras: ${selection.addOns.map(id => destination.addOnServices[id].name).join(', ') || 'None'}`,
+      `Sightseeing and activity allowance: ${formatPrice(price.basePackagePrice)}`, `Accommodation: ${formatPrice(price.accommodationPrice)}`,
+      `Private transport and route allowances: ${formatPrice(price.transportPrice)}`, `Meals: ${formatPrice(price.mealPrice)}`,
+      `Trip coordination: ${formatPrice(price.coordinationPrice)}`,
+      `Rooms: ${price.roomDetails.totalRooms}; extra beds: ${price.roomDetails.extraBeds}; nights: ${price.roomDetails.nights}`,
+      `Planned route: ${price.routeDetails.totalKilometres} km; extra mileage per vehicle: ${price.routeDetails.extraKilometresPerVehicle} km; extra hours per vehicle: ${price.routeDetails.extraHoursPerVehicle}`,
+      `Extras: ${formatPrice(price.addOnPrice)}`, `Subtotal: ${formatPrice(price.subtotal)}`,
+      `Seasonal adjustment: ${formatPrice(price.seasonalAdjustment)}`, `Quote rounding: ${formatPrice(price.roundingAdjustment)}`,
+      `Group discount: -${formatPrice(price.groupDiscount)}`,
+      `Coupon (${selection.appliedCoupon || 'none'}): -${formatPrice(price.couponDiscount)}`,
+      `TOTAL ESTIMATE: ${formatPrice(price.finalTotal)}`, '',
+      `Total excludes customer GST. Offers are capped and rounded in INR ${pricing.pricingPolicy.roundTo} increments; only the displayed savings apply.`,
+      'This is not a reservation or payment receipt. Prices are indicative, not a binding quote.',
+      'Accommodation is charged once by rooms and extra beds. Private vehicles are charged by group size and planned daily route usage.',
+      'Driver allowances, estimated tolls, parking and entry allowances are modeled. Supplier minimum kilometres, festivals, foreign-national entry fees and costs above the planned allowances require a revised quote.',
+      'Confirm hotels, vehicles, taxes, meal plans, availability and cancellation terms with an operator before paying.',
+    ].join('\n');
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `odisha-trip-${selection.startDate}.txt`;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setFeedback({ message: 'Your estimate download has started. This is a planning document, not a booking confirmation.', error: false });
+  }
 
-        if (!pricingConfig.coupons || !pricingConfig.coupons[couponCode.toUpperCase()]) {
-            setCouponError('Invalid coupon code');
-            return;
-        }
-
-        const coupon = pricingConfig.coupons[couponCode.toUpperCase()];
-        if (!coupon.isActive) {
-            setCouponError('This coupon is no longer active');
-            return;
-        }
-
-        // Check if minimum amount requirement is met
-        if (priceBreakdown && coupon.minAmount && priceBreakdown.subtotal < coupon.minAmount) {
-            setCouponError(`Minimum order amount of ${formatPrice(coupon.minAmount)} required for this coupon`);
-            return;
-        }
-
-        setSelection(prev => ({ ...prev, appliedCoupon: couponCode.toUpperCase() }));
-        setCouponSuccess(`Coupon "${coupon.name}" applied successfully!`);
-        setCouponCode('');
-    };
-
-    const handleRemoveCoupon = () => {
-        setSelection(prev => ({ ...prev, appliedCoupon: undefined }));
-        setCouponError('');
-        setCouponSuccess('');
-    };
-
-    const toggleCardExpansion = (cardKey: string) => {
-        setExpandedCards(prev => ({
-            ...prev,
-            [cardKey]: !prev[cardKey]
-        }));
-    };
-
-    const getCardSummary = (cardKey: string) => {
-        switch (cardKey) {
-            case 'travelDetails':
-                return selection.startDate
-                    ? `${formatDateDisplay(selection.startDate)} • ${selection.numberOfPeople} adults, ${selection.numberOfChildren} children • ${selection.numberOfRooms} room${selection.numberOfRooms > 1 ? 's' : ''}`
-                    : 'Select travel date, group size, and rooms';
-            case 'packages':
-                return selection.selectedPackages.length > 0
-                    ? `${selection.selectedPackages.length} package${selection.selectedPackages.length > 1 ? 's' : ''} selected`
-                    : 'No packages selected'; case 'accommodation':
-                const acc = destination.accommodationOptions[selection.accommodation];
-                if (selection.accommodation === 'none') {
-                    return '';
-                }
-                return `${acc.name}${acc.extraCostPerPerson && acc.extraCostPerPerson > 0 ? ` (+${formatPrice(acc.extraCostPerPerson)}/person)` : ''} - ${formatPrice(acc.pricePerNight)}/night`;
-            case 'addOns':
-                return selection.addOns.length > 0
-                    ? `${selection.addOns.length} add-on${selection.addOns.length > 1 ? 's' : ''} selected`
-                    : 'No add-ons selected';
-            default:
-                return '';
-        }
-    };
-
-    const destination = pricingConfig.destinations[selection.destination];
-
-    const handleInputChange = (field: keyof BookingSelection, value: string | number | string[]) => {
-        setSelection(prev => ({ ...prev, [field]: value }));
-    };
-
-    const handleAddOnToggle = (addOnKey: string) => {
-        setSelection(prev => ({
-            ...prev,
-            addOns: prev.addOns.includes(addOnKey)
-                ? prev.addOns.filter(key => key !== addOnKey)
-                : [...prev.addOns, addOnKey]
-        }));
-    };
-
-    const formatPrice = (price: number) => {
-        return new Intl.NumberFormat('en-IN', {
-            style: 'currency',
-            currency: 'INR',
-            maximumFractionDigits: 0
-        }).format(price);
-    };
-
-    const formatDateForInput = (dateString: string) => {
-        if (!dateString) return '';
-        const date = new Date(dateString);
-        return date.toISOString().split('T')[0];
-    };
-
-    const formatDateDisplay = (dateString: string) => {
-        if (!dateString) return '';
-        const date = new Date(dateString);
-        return date.toLocaleDateString('en-IN', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric'
-        });
-    };
-
-    // Calculate total duration from selected packages
-    const calculateTotalDuration = () => {
-        if (selection.selectedPackages.length === 0) return { days: 0, nights: 0 };
-
-        let totalDays = 0;
-        if (selection.selectedPackages.length === 1) {
-            // Single package
-            const pkg = destination.availablePackages[selection.selectedPackages[0]];
-            totalDays = pkg?.duration || 0;
-        } else {
-            // Multiple packages - sum durations
-            selection.selectedPackages.forEach(pkgKey => {
-                const pkg = destination.availablePackages[pkgKey];
-                if (pkg) totalDays += pkg.duration;
-            });
-        }
-
-        const nights = Math.max(0, totalDays - 1);
-        return { days: totalDays, nights };
-    };
-
-    const { days: totalDays, nights: totalNights } = calculateTotalDuration();
-
-    // Check if accommodation is needed (only for multi-day tours with nights)
-    const isAccommodationNeeded = totalNights > 0;
-
-    // Auto-select "No Accommodation" when only day tours are selected
-    useEffect(() => {
-        if (!isAccommodationNeeded && selection.accommodation !== 'none') {
-            setSelection(prev => ({ ...prev, accommodation: 'none' }));
-        }
-    }, [isAccommodationNeeded, selection.accommodation]);
-
-    const handleDateChange = (value: string) => {
-        handleInputChange('startDate', value);
-    };
-
-    return (
-        <div className="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-0">
-                <Button
-                    variant="outline"
-                    onClick={onBackToHome}
-                    className="flex items-center gap-2 text-black hover-alt-text"
-                >
-                    <ArrowLeft className="h-4 w-4" />
-                    Back to Home
-                </Button>
-                <div className="text-center flex-1 sm:flex-none">
-                    <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900">Customize Your Journey</h1>
-                    <p className="text-lg sm:text-xl text-gray-600">Select your preferred packages and options</p>
-                </div>
-                <div className="hidden sm:block"></div> {/* Spacer for flex layout - only on larger screens */}
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-                {/* Booking Form */}
-                <div className="space-y-6">
-                    {/* Travel Details */}
-                    <Card>
-                        <CardHeader
-                            className="cursor-pointer hover:bg-gray-50 transition-colors"
-                            onClick={() => toggleCardExpansion('travelDetails')}
-                        >
-                            <CardTitle className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <Calendar className="h-5 w-5" />
-                                    Travel Details
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    {!expandedCards.travelDetails && (
-                                        <span className="hidden sm:inline text-sm text-gray-600 font-normal">
-                                            {getCardSummary('travelDetails')}
-                                        </span>
-                                    )}
-                                    {expandedCards.travelDetails ? (
-                                        <ChevronUp className="h-4 w-4 text-gray-500" />
-                                    ) : (
-                                        <ChevronDown className="h-4 w-4 text-gray-500" />
-                                    )}
-                                </div>
-                            </CardTitle>
-                        </CardHeader>
-                        {expandedCards.travelDetails && (
-                            <CardContent className="space-y-4">
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div>
-                                        <label className="block text-sm font-medium mb-2">Start Date</label>
-                                        <input
-                                            type="date"
-                                            value={formatDateForInput(selection.startDate)}
-                                            onChange={(e) => handleDateChange(e.target.value)}
-                                            min={new Date().toISOString().split('T')[0]}
-                                            className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                        />
-                                        {selection.startDate && (
-                                            <p className="text-xs text-gray-500 mt-1">
-                                                Selected: {formatDateDisplay(selection.startDate)}
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div>
-                                        <label className="block text-sm font-medium mb-2 flex items-center gap-2">
-                                            <Users className="h-4 w-4" />
-                                            Number of Adults
-                                        </label>
-                                        <input
-                                            type="number"
-                                            min="1"
-                                            max="50"
-                                            value={selection.numberOfPeople}
-                                            onChange={(e) => handleInputChange('numberOfPeople', parseInt(e.target.value) || 1)}
-                                            className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div>
-                                        <label className="block text-sm font-medium mb-2 flex items-center gap-2">
-                                            <User className="h-4 w-4" />
-                                            Children (under 11 years)
-                                        </label>
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            max="20"
-                                            value={selection.numberOfChildren}
-                                            onChange={(e) => handleInputChange('numberOfChildren', parseInt(e.target.value) || 0)}
-                                            className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                        />
-                                        <p className="text-xs text-gray-500 mt-1">50% discount on packages & meals</p>
-                                    </div>
-                                    <div className={!isAccommodationNeeded ? 'opacity-50' : ''}>
-                                        <label className="block text-sm font-medium mb-2 flex items-center gap-2">
-                                            <Bed className="h-4 w-4" />
-                                            Number of Rooms
-                                            {!isAccommodationNeeded && (
-                                                <span className="text-xs text-yellow-600">(Not needed for day tours)</span>
-                                            )}
-                                        </label>
-                                        <input
-                                            type="number"
-                                            min={Math.ceil((selection.numberOfPeople + selection.numberOfChildren) / 3)}
-                                            max="20"
-                                            value={selection.numberOfRooms}
-                                            onChange={(e) => handleInputChange('numberOfRooms', parseInt(e.target.value) || 1)}
-                                            disabled={!isAccommodationNeeded}
-                                            className={`w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${!isAccommodationNeeded ? 'bg-gray-100 cursor-not-allowed' : ''}`}
-                                        />
-                                        <p className="text-xs text-gray-500 mt-1">
-                                            {isAccommodationNeeded ? 'Max 3 people per room' : 'Room selection disabled for day tours'}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {/* Room allocation display */}
-                                {(selection.numberOfPeople + selection.numberOfChildren > 0) && selection.numberOfRooms > 0 && isAccommodationNeeded && (
-                                    <div className="p-3 bg-blue-50 border border-blue-200 rounded-md">
-                                        <h4 className="text-sm font-medium text-blue-900 mb-2">Room Allocation:</h4>
-                                        <div className="text-sm text-blue-800">
-                                            Total People: {selection.numberOfPeople + selection.numberOfChildren} ({selection.numberOfPeople} adults + {selection.numberOfChildren} children)
-                                            <br />
-                                            Recommended Rooms: {Math.ceil((selection.numberOfPeople + selection.numberOfChildren) / 3)}
-                                            {selection.numberOfRooms < Math.ceil((selection.numberOfPeople + selection.numberOfChildren) / 3) && (
-                                                <div className="text-red-600 mt-1">
-                                                    ⚠️ Warning: You may need more rooms (max 3 people per room)
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                )}
-
-                                {/* Day tour info display */}
-                                {!isAccommodationNeeded && selection.selectedPackages.length > 0 && (
-                                    <div className="p-3 bg-green-50 border border-green-200 rounded-md">
-                                        <h4 className="text-sm font-medium text-green-900 mb-2">Day Tour Information:</h4>
-                                        <div className="text-sm text-green-800">
-                                            Total People: {selection.numberOfPeople + selection.numberOfChildren} ({selection.numberOfPeople} adults + {selection.numberOfChildren} children)
-                                            <br />
-                                            Duration: {totalDays} day{totalDays > 1 ? 's' : ''} • No overnight stay required
-                                            <br />
-                                            Transportation: Included in all day tours
-                                        </div>
-                                    </div>
-                                )}
-
-                                {selection.season && (
-                                    <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-md">
-                                        <p className="text-sm">
-                                            <strong>Season:</strong> {pricingConfig.seasonalPricing[selection.season].name}
-                                        </p>
-                                        <p className="text-xs text-gray-600 mt-1">
-                                            {pricingConfig.seasonalPricing[selection.season].description}
-                                        </p>
-                                    </div>
-                                )}
-                            </CardContent>
-                        )}
-                    </Card>
-
-                    {/* Package Selection */}
-                    <Card>
-                        <CardHeader
-                            className="cursor-pointer hover:bg-gray-50 transition-colors"
-                            onClick={() => toggleCardExpansion('packages')}
-                        >
-                            <CardTitle className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <MapPin className="h-5 w-5" />
-                                    Choose Your Packages
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    {!expandedCards.packages && (
-                                        <span className="hidden sm:inline text-sm text-gray-600 font-normal">
-                                            {getCardSummary('packages')}
-                                        </span>
-                                    )}
-                                    {expandedCards.packages ? (
-                                        <ChevronUp className="h-4 w-4 text-gray-500" />
-                                    ) : (
-                                        <ChevronDown className="h-4 w-4 text-gray-500" />
-                                    )}
-                                </div>
-                            </CardTitle>
-                            {expandedCards.packages && (
-                                <CardDescription>Select one or more tour packages from the dropdown</CardDescription>
-                            )}
-                        </CardHeader>
-                        {expandedCards.packages && (
-                            <CardContent className="space-y-4">
-                                <Listbox value={selection.selectedPackages} onChange={(value) => handleInputChange('selectedPackages', value)} multiple>
-                                    <div className="relative">
-                                        <Listbox.Button className="relative w-full cursor-default rounded-lg bg-white py-3 pl-3 pr-10 text-left shadow-md focus:outline-none focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-opacity-75 focus-visible:ring-offset-2 focus-visible:ring-offset-orange-300 border border-gray-300">
-                                            <span className="block truncate">
-                                                {selection.selectedPackages.length === 0
-                                                    ? 'Select tour packages...'
-                                                    : `${selection.selectedPackages.length} package${selection.selectedPackages.length > 1 ? 's' : ''} selected`
-                                                }
-                                            </span>
-                                            <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-                                                <ChevronsUpDown className="h-5 w-5 text-gray-400" aria-hidden="true" />
-                                            </span>
-                                        </Listbox.Button>
-                                        <Transition
-                                            leave="transition ease-in duration-100"
-                                            leaveFrom="opacity-100"
-                                            leaveTo="opacity-0"
-                                        >
-                                            <Listbox.Options className="absolute mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm z-10">
-                                                {Object.entries(destination.availablePackages).map(([key, pkg]) => (
-                                                    <Listbox.Option
-                                                        key={key}
-                                                        className={({ active }) =>
-                                                            `relative cursor-default select-none py-2 pl-10 pr-4 ${active ? 'bg-blue-100 text-blue-900' : 'text-gray-900'
-                                                            }`
-                                                        }
-                                                        value={key}
-                                                    >
-                                                        {({ selected }) => (
-                                                            <>
-                                                                <div className="flex flex-col">
-                                                                    <span className={`block truncate ${selected ? 'font-medium' : 'font-normal'}`}>
-                                                                        {pkg.name}
-                                                                    </span>
-                                                                    <span className="text-sm text-gray-500">
-                                                                        {pkg.duration} day{pkg.duration > 1 ? 's' : ''} • {formatPrice(pkg.basePricePerPerson)}/person
-                                                                    </span>
-                                                                    <span className="text-xs text-gray-400 mt-1">
-                                                                        {pkg.description}
-                                                                    </span>
-                                                                </div>
-                                                                {selected ? (
-                                                                    <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-blue-600">
-                                                                        <Check className="h-5 w-5" aria-hidden="true" />
-                                                                    </span>
-                                                                ) : null}
-                                                            </>
-                                                        )}
-                                                    </Listbox.Option>
-                                                ))}
-                                            </Listbox.Options>
-                                        </Transition>
-                                    </div>
-                                </Listbox>
-
-                                {/* Selected Packages Display */}
-                                {selection.selectedPackages.length > 0 && (
-                                    <div className="mt-4">
-                                        <h4 className="font-medium text-sm text-gray-700 mb-2">Selected Packages:</h4>
-                                        <div className="space-y-2">
-                                            {selection.selectedPackages.map(pkgKey => {
-                                                const pkg = destination.availablePackages[pkgKey];
-                                                return (
-                                                    <div key={pkgKey} className="flex items-center justify-between p-3 bg-blue-50 border border-blue-200 rounded-md">
-                                                        <div>
-                                                            <span className="font-medium text-blue-900">{pkg.name}</span>
-                                                            <span className="text-sm text-blue-700 ml-2">
-                                                                ({pkg.duration} day{pkg.duration > 1 ? 's' : ''})
-                                                            </span>
-                                                        </div>
-                                                        <span className="font-semibold text-blue-900">{formatPrice(pkg.basePricePerPerson)}</span>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-                                )}
-                            </CardContent>
-                        )}
-                    </Card>
-
-                    {/* Accommodation */}
-                    <Card className={!isAccommodationNeeded ? 'opacity-60' : ''}>
-                        <CardHeader
-                            className={`cursor-pointer transition-colors ${!isAccommodationNeeded ? 'cursor-not-allowed' : 'hover:bg-gray-50'}`}
-                            onClick={() => isAccommodationNeeded && toggleCardExpansion('accommodation')}
-                        >
-                            <CardTitle className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <Bed className="h-5 w-5" />
-                                    Accommodation
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    {!expandedCards.accommodation && (
-                                        <span className="hidden sm:inline text-sm text-gray-600 font-normal">
-                                            {getCardSummary('accommodation')}
-                                        </span>
-                                    )}
-                                    {isAccommodationNeeded && (
-                                        expandedCards.accommodation ? (
-                                            <ChevronUp className="h-4 w-4 text-gray-500" />
-                                        ) : (
-                                            <ChevronDown className="h-4 w-4 text-gray-500" />
-                                        )
-                                    )}
-                                </div>
-                            </CardTitle>
-                        </CardHeader>
-                        {expandedCards.accommodation && isAccommodationNeeded && (
-                            <CardContent>
-                                <div className="space-y-6">
-                                    {/* Deluxe Category */}
-                                    <div>
-                                        <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                                            <span className="w-3 h-3 bg-blue-500 rounded-full"></span>
-                                            Deluxe Category
-                                        </h3>
-                                        <div className="space-y-3">
-                                            {Object.entries(destination.accommodationOptions)
-                                                .filter(([, option]) => option.category === 'deluxe')
-                                                .map(([key, option]) => (
-                                                    <div
-                                                        key={key}
-                                                        className={`p-4 border rounded-lg cursor-pointer transition-all ${selection.accommodation === key
-                                                            ? 'border-blue-500 bg-blue-50 shadow-md'
-                                                            : 'border-gray-200 hover:border-blue-300 hover:shadow-sm'
-                                                            }`}
-                                                        onClick={() => handleInputChange('accommodation', key)}
-                                                    >
-                                                        <div className="flex justify-between items-start">
-                                                            <div className="flex-1 pr-4">
-                                                                <div className="flex items-center gap-2 mb-2">
-                                                                    <h4 className="font-semibold text-gray-900">{option.name}</h4>
-                                                                    {option.extraCostPerPerson && option.extraCostPerPerson > 0 && (
-                                                                        <span className="text-xs bg-orange-100 text-orange-600 px-2 py-1 rounded-full">
-                                                                            +{formatPrice(option.extraCostPerPerson)}/person
-                                                                        </span>
-                                                                    )}
-                                                                </div>
-                                                                <p className="text-sm text-gray-600 mb-3">{option.description}</p>
-                                                                <div className="grid grid-cols-2 gap-2 text-xs text-gray-700">
-                                                                    {option.amenities?.map((amenity: string, index: number) => (
-                                                                        <div key={index} className="flex items-center gap-1">
-                                                                            <span className="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
-                                                                            {amenity}
-                                                                        </div>
-                                                                    ))}
-                                                                </div>
-                                                            </div>
-                                                            <div className="text-right">
-                                                                <p className="text-xl font-bold text-blue-600">{formatPrice(option.pricePerNight)}</p>
-                                                                <p className="text-sm text-gray-500">per night</p>
-                                                                {option.extraCostPerPerson && option.extraCostPerPerson > 0 && (
-                                                                    <p className="text-xs text-orange-600 mt-1">+{formatPrice(option.extraCostPerPerson)}/person</p>
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                        </div>
-                                    </div>
-
-                                    {/* Superior Category */}
-                                    <div>
-                                        <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                                            <span className="w-3 h-3 bg-purple-500 rounded-full"></span>
-                                            Superior Category
-                                        </h3>
-                                        <div className="space-y-3">
-                                            {Object.entries(destination.accommodationOptions)
-                                                .filter(([, option]) => option.category === 'superior')
-                                                .map(([key, option]) => (
-                                                    <div
-                                                        key={key}
-                                                        className={`p-4 border rounded-lg cursor-pointer transition-all ${selection.accommodation === key
-                                                            ? 'border-purple-500 bg-purple-50 shadow-md'
-                                                            : 'border-gray-200 hover:border-purple-300 hover:shadow-sm'
-                                                            }`}
-                                                        onClick={() => handleInputChange('accommodation', key)}
-                                                    >
-                                                        <div className="flex justify-between items-start">
-                                                            <div className="flex-1 pr-4">
-                                                                <div className="flex items-center gap-2 mb-2">
-                                                                    <h4 className="font-semibold text-gray-900">{option.name}</h4>
-                                                                    {option.extraCostPerPerson && option.extraCostPerPerson > 0 && (
-                                                                        <span className="text-xs bg-orange-100 text-orange-600 px-2 py-1 rounded-full">
-                                                                            +{formatPrice(option.extraCostPerPerson)}/person
-                                                                        </span>
-                                                                    )}
-                                                                </div>
-                                                                <p className="text-sm text-gray-600 mb-3">{option.description}</p>
-                                                                <div className="grid grid-cols-2 gap-2 text-xs text-gray-700">
-                                                                    {option.amenities?.map((amenity: string, index: number) => (
-                                                                        <div key={index} className="flex items-center gap-1">
-                                                                            <span className="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
-                                                                            {amenity}
-                                                                        </div>
-                                                                    ))}
-                                                                </div>
-                                                            </div>
-                                                            <div className="text-right">
-                                                                <p className="text-xl font-bold text-purple-600">{formatPrice(option.pricePerNight)}</p>
-                                                                <p className="text-sm text-gray-500">per night</p>
-                                                                {option.extraCostPerPerson && option.extraCostPerPerson > 0 && (
-                                                                    <p className="text-xs text-orange-600 mt-1">+{formatPrice(option.extraCostPerPerson)}/person</p>
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                        </div>
-                                    </div>
-
-                                    {/* Luxury Category */}
-                                    <div>
-                                        <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                                            <span className="w-3 h-3 bg-gold-500 bg-gradient-to-r from-yellow-400 to-yellow-600 rounded-full"></span>
-                                            Luxury Category
-                                        </h3>
-                                        <div className="space-y-3">
-                                            {Object.entries(destination.accommodationOptions)
-                                                .filter(([, option]) => option.category === 'luxury')
-                                                .map(([key, option]) => (
-                                                    <div
-                                                        key={key}
-                                                        className={`p-4 border rounded-lg cursor-pointer transition-all ${selection.accommodation === key
-                                                            ? 'border-yellow-500 bg-yellow-50 shadow-md'
-                                                            : 'border-gray-200 hover:border-yellow-300 hover:shadow-sm'
-                                                            }`}
-                                                        onClick={() => handleInputChange('accommodation', key)}
-                                                    >
-                                                        <div className="flex justify-between items-start">
-                                                            <div className="flex-1 pr-4">
-                                                                <div className="flex items-center gap-2 mb-2">
-                                                                    <h4 className="font-semibold text-gray-900">{option.name}</h4>
-                                                                    {option.extraCostPerPerson && option.extraCostPerPerson > 0 && (
-                                                                        <span className="text-xs bg-orange-100 text-orange-600 px-2 py-1 rounded-full">
-                                                                            +{formatPrice(option.extraCostPerPerson)}/person
-                                                                        </span>
-                                                                    )}
-                                                                    <span className="text-xs bg-gradient-to-r from-yellow-400 to-yellow-600 text-white px-2 py-1 rounded-full">
-                                                                        Premium
-                                                                    </span>
-                                                                </div>
-                                                                <p className="text-sm text-gray-600 mb-3">{option.description}</p>
-                                                                <div className="grid grid-cols-2 gap-2 text-xs text-gray-700">
-                                                                    {option.amenities?.map((amenity: string, index: number) => (
-                                                                        <div key={index} className="flex items-center gap-1">
-                                                                            <span className="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
-                                                                            {amenity}
-                                                                        </div>
-                                                                    ))}
-                                                                </div>
-                                                            </div>
-                                                            <div className="text-right">
-                                                                <p className="text-xl font-bold text-yellow-600">{formatPrice(option.pricePerNight)}</p>
-                                                                <p className="text-sm text-gray-500">per night</p>
-                                                                {option.extraCostPerPerson && option.extraCostPerPerson > 0 && (
-                                                                    <p className="text-xs text-orange-600 mt-1">+{formatPrice(option.extraCostPerPerson)}/person</p>
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                        </div>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        )}
-                        {!isAccommodationNeeded && (
-                            <CardContent>
-                                <div className="text-center py-6 bg-grey-50 border border-black-200 rounded-lg">
-                                    <p className="text-sm text-gray-700 font-bold mb-2">Upgrade Your Experience</p>
-                                    <p className="text-sm text-gray-600">
-                                        Please select a package to view upgrade options <br />
-                                        Current selection: ({totalDays} day{totalDays > 1 ? 's' : ''}, 0 nights).
-                                    </p>
-                                </div>
-                            </CardContent>
-                        )}
-                    </Card>
-
-                    {/* Add-on Services */}
-                    <Card>
-                        <CardHeader
-                            className="cursor-pointer hover:bg-gray-50 transition-colors"
-                            onClick={() => toggleCardExpansion('addOns')}
-                        >
-                            <CardTitle className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <Settings className="h-5 w-5" />
-                                    Additional Services
-                                </div>
-
-
-
-                                <div className="flex items-center gap-2">
-                                    {!expandedCards.addOns && (
-                                        <span className="hidden sm:inline text-sm text-gray-600 font-normal">
-                                            {getCardSummary('addOns')}
-                                        </span>
-                                    )}
-                                    {expandedCards.addOns ? (
-                                        <ChevronUp className="h-4 w-4 text-gray-500" />
-                                    ) : (
-                                        <ChevronDown className="h-4 w-4 text-gray-500" />
-                                    )}
-                                </div>
-                            </CardTitle>
-                            {expandedCards.addOns && (
-                                <CardDescription>Enhance your experience with these optional services</CardDescription>
-                            )}
-                        </CardHeader>
-                        {expandedCards.addOns && (
-                            <CardContent>
-                                <div className="space-y-3">
-                                    {Object.entries(destination.addOnServices).map(([key, service]) => (
-                                        <div
-                                            key={key}
-                                            className={`p-3 border rounded-lg cursor-pointer transition-all ${selection.addOns.includes(key)
-                                                ? 'border-green-500 bg-green-50'
-                                                : 'border-gray-200 hover:border-gray-300'
-                                                }`}
-                                            onClick={() => handleAddOnToggle(key)}
-                                        >
-                                            <div className="flex justify-between items-center">
-                                                <div className="flex items-center gap-3">
-                                                    {key === 'photography' && <Camera className="h-5 w-5" />}
-                                                    {key === 'guide' && <User className="h-5 w-5" />}
-                                                    {key === 'cultural-show' && <Music className="h-5 w-5" />}
-                                                    {key.startsWith('transport-') && <Car className="h-5 w-5" />}
-                                                    <div className="flex-1">
-                                                        <div className="flex items-center gap-2">
-                                                            <h4 className="font-medium">{service.name}</h4>
-                                                            {key.startsWith('transport-') && service.extraCostPerPerson && (
-                                                                <span className={`text-xs px-2 py-1 rounded-full ${service.extraCostPerPerson < 0
-                                                                    ? 'bg-green-100 text-green-600'
-                                                                    : 'bg-orange-100 text-orange-600'
-                                                                    }`}>
-                                                                    {service.extraCostPerPerson < 0 ? '' : '+'}{formatPrice(service.extraCostPerPerson)}/person
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                        <p className="text-sm text-gray-600">{service.description}</p>
-                                                    </div>
-                                                </div>
-                                                <div className="text-right">
-                                                    <p className="font-semibold">
-                                                        {service.price ? formatPrice(service.price) : formatPrice(service.pricePerDay || 0)}
-                                                        {service.pricePerDay && '/day'}
-                                                    </p>
-                                                    {key.startsWith('transport-') && service.extraCostPerPerson && (
-                                                        <p className="text-xs text-gray-500">
-                                                            Per person {service.extraCostPerPerson < 0 ? 'discount' : 'upgrade'}
-                                                        </p>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </CardContent>
-                        )}
-                    </Card>
-                </div>
-
-                {/* Price Summary */}
-                <div className="lg:sticky lg:top-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-lg sm:text-xl">Price Summary</CardTitle>
-                            <CardDescription>Your customized package details</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            {priceBreakdown && selection.selectedPackages.length > 0 ? (
-                                <div className="space-y-4">
-                                    <div className="space-y-2">
-                                        <div className="flex justify-between items-start">
-                                            <span className="text-sm sm:text-base">Selected Packages ({selection.numberOfPeople} adults{selection.numberOfChildren > 0 ? `, ${selection.numberOfChildren} children` : ''})</span>
-                                            <span className="font-medium text-sm sm:text-base">{formatPrice(priceBreakdown.basePackagePrice)}</span>
-                                        </div>
-                                        {selection.numberOfChildren > 0 && (
-                                            <div className="text-sm text-green-600 ml-4">
-                                                • Children discount applied: 50% off packages & meals
-                                            </div>
-                                        )}
-                                        <div className="text-sm text-gray-600 ml-4">
-                                            {selection.selectedPackages.map(pkgKey => {
-                                                const pkg = destination.availablePackages[pkgKey];
-                                                return (
-                                                    <div key={pkgKey}>• {pkg.name} ({pkg.duration} day{pkg.duration > 1 ? 's' : ''})</div>
-                                                );
-                                            })}
-                                            <div className="font-medium mt-1">
-                                                Total Duration: {totalDays} day{totalDays > 1 ? 's' : ''}
-                                                {totalNights > 0 && `, ${totalNights} night${totalNights > 1 ? 's' : ''}`}
-                                            </div>
-                                        </div>
-                                        {priceBreakdown.accommodationUpgradeCost > 0 && (
-                                            <div className="flex justify-between items-start">
-                                                <span className="text-sm sm:text-base">Room Upgrade Cost</span>
-                                                <span className="font-medium text-sm sm:text-base">{formatPrice(priceBreakdown.accommodationUpgradeCost)}</span>
-                                            </div>
-                                        )}
-                                        {priceBreakdown.childrenAccommodationDiscount > 0 && (
-                                            <div className="flex justify-between items-start text-green-600">
-                                                <span className="text-sm sm:text-base">Children Room Upgrade Discount (50%)</span>
-                                                <span className="font-medium text-sm sm:text-base">-{formatPrice(priceBreakdown.childrenAccommodationDiscount)}</span>
-                                            </div>
-                                        )}
-                                        {priceBreakdown.accommodationPrice > 0 && (
-                                            <div className="text-sm text-gray-600 ml-4">
-                                                • {destination.accommodationOptions[selection.accommodation].name} - {destination.accommodationOptions[selection.accommodation].description}
-                                                <br />• {totalNights} night{totalNights > 1 ? 's' : ''} × {selection.numberOfRooms} room{selection.numberOfRooms > 1 ? 's' : ''} × {formatPrice(destination.accommodationOptions[selection.accommodation].pricePerNight)}/night
-                                                {destination.accommodationOptions[selection.accommodation].extraCostPerPerson && (
-                                                    <>
-                                                        <br />• Upgrade cost: {formatPrice(destination.accommodationOptions[selection.accommodation].extraCostPerPerson!)}/person/night
-                                                        {selection.numberOfChildren > 0 && (
-                                                            <span className="text-green-600"> (Children get 50% off)</span>
-                                                        )}
-                                                    </>
-                                                )}
-                                                <br />• Room allocation: {priceBreakdown.roomDetails.peoplePerRoom.map((people, index) =>
-                                                    `Room ${index + 1}: ${people} ${people === 1 ? 'person' : 'people'}`
-                                                ).join(', ')}
-                                                {selection.numberOfRooms < Math.ceil((selection.numberOfPeople + selection.numberOfChildren) / 3) && (
-                                                    <div className="text-red-600">
-                                                        ⚠️ Consider booking {Math.ceil((selection.numberOfPeople + selection.numberOfChildren) / 3)} rooms for comfort
-                                                    </div>
-                                                )}
-                                            </div>
-                                        )}
-                                        {selection.accommodation === 'none' && (
-                                            <div className="text-sm text-gray-500 ml-4">
-                                                • Day tours only - no overnight accommodation
-                                            </div>
-                                        )}
-                                        {selection.addOns.length > 0 && (
-                                            <>
-                                                <div className="flex justify-between">
-                                                    <span>Additional Services</span>
-                                                    <span className={priceBreakdown.addOnPrice < 0 ? 'text-green-600' : ''}>
-                                                        {priceBreakdown.addOnPrice < 0 ? '' : '+'}{formatPrice(priceBreakdown.addOnPrice)}
-                                                    </span>
-                                                </div>
-                                                <div className="text-sm text-gray-600 ml-4">
-                                                    {selection.addOns.map(addOnKey => (
-                                                        <div key={addOnKey}>• {destination.addOnServices[addOnKey].name} - {destination.addOnServices[addOnKey].description}</div>
-                                                    ))}
-                                                </div>
-                                            </>
-                                        )}
-                                        <hr className="my-2" />
-                                        <div className="flex justify-between">
-                                            <span>Subtotal</span>
-                                            <span>{formatPrice(priceBreakdown.subtotal)}</span>
-                                        </div>
-                                        {priceBreakdown.seasonalAdjustment !== 0 && (
-                                            <div className="flex justify-between text-blue-600">
-                                                <span>Seasonal Adjustment</span>
-                                                <span>
-                                                    {priceBreakdown.seasonalAdjustment > 0 ? '+' : ''}
-                                                    {formatPrice(priceBreakdown.seasonalAdjustment)}
-                                                </span>
-                                            </div>
-                                        )}
-                                        {priceBreakdown.groupDiscount > 0 && (
-                                            <div className="flex justify-between text-green-600">
-                                                <span>Group Discount</span>
-                                                <span>-{formatPrice(priceBreakdown.groupDiscount)}</span>
-                                            </div>
-                                        )}
-                                        {priceBreakdown.childrenDiscount > 0 && (
-                                            <div className="flex justify-between text-green-600">
-                                                <span>Children Discount (50% off)</span>
-                                                <span>-{formatPrice(priceBreakdown.childrenDiscount)}</span>
-                                            </div>
-                                        )}
-
-                                        {/* Coupon Section */}
-                                        <div className="border-t border-gray-200 pt-3 mt-3">
-                                            <div className="flex items-center gap-2 mb-3">
-                                                <Ticket className="h-4 w-4 text-purple-600" />
-                                                <span className="font-medium text-sm">Have a Coupon?</span>
-                                            </div>
-
-                                            {!selection.appliedCoupon ? (
-                                                <div className="space-y-2">
-                                                    <div className="flex gap-2">
-                                                        <input
-                                                            type="text"
-                                                            placeholder="Enter coupon code"
-                                                            value={couponCode}
-                                                            onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                                                            className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
-                                                            onKeyPress={(e) => e.key === 'Enter' && handleApplyCoupon()}
-                                                        />
-                                                        <Button
-                                                            size="sm"
-                                                            onClick={handleApplyCoupon}
-                                                            className="px-4 py-2 bg-purple-600 hover:bg-purple-700"
-                                                        >
-                                                            Apply
-                                                        </Button>
-                                                    </div>
-                                                    {couponError && (
-                                                        <p className="text-xs text-red-600">{couponError}</p>
-                                                    )}
-                                                    {couponSuccess && (
-                                                        <p className="text-xs text-green-600">{couponSuccess}</p>
-                                                    )}
-                                                </div>
-                                            ) : (
-                                                <div className="flex items-center justify-between p-2 bg-purple-50 border border-purple-200 rounded-md">
-                                                    <div className="flex items-center gap-2">
-                                                        <Ticket className="h-4 w-4 text-purple-600" />
-                                                        <span className="text-sm font-medium text-purple-800">
-                                                            {pricingConfig.coupons?.[selection.appliedCoupon]?.name || selection.appliedCoupon}
-                                                        </span>
-                                                    </div>
-                                                    <button
-                                                        onClick={handleRemoveCoupon}
-                                                        className="text-xs text-purple-600 hover:text-purple-800 underline"
-                                                    >
-                                                        Remove
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </div>
-
-                                        {priceBreakdown.couponDiscount > 0 && (
-                                            <div className="flex justify-between text-purple-600">
-                                                <span>Coupon Discount</span>
-                                                <span>-{formatPrice(priceBreakdown.couponDiscount)}</span>
-                                            </div>
-                                        )}
-
-                                        <hr className="my-2" />
-                                        <div className="flex justify-between text-lg font-bold">
-                                            <span>Total</span>
-                                            <span>{formatPrice(priceBreakdown.finalTotal)}</span>
-                                        </div>
-                                        <div className="flex justify-between text-sm text-gray-600">
-                                            <span>Per Person</span>
-                                            <span>{formatPrice(priceBreakdown.pricePerPerson)}</span>
-                                        </div>
-                                    </div>
-
-                                    <Button className="w-full py-3 sm:py-4 text-lg font-semibold bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 transform hover:scale-[1.02] transition-all duration-200" size="lg">
-                                        Book Now
-                                    </Button>
-
-                                    <p className="text-xs sm:text-sm text-gray-500 text-center px-2">
-                                        Final price may vary based on availability and special offers
-                                    </p>
-                                </div>
-                            ) : (
-                                <div className="text-center py-8">
-                                    <p className="text-gray-500">
-                                        {!selection.startDate
-                                            ? 'Select your travel date to see pricing'
-                                            : selection.selectedPackages.length === 0
-                                                ? 'Select at least one package to see pricing'
-                                                : ''
-                                        }
-                                    </p>
-                                </div>
-                            )}
-                        </CardContent>
-                    </Card>
-                </div>
-            </div>
-        </div>
-    );
-};
-
-export default BookingForm;
+  return <>
+    <div className="notice" style={{ marginBottom: 25 }}>Your own Odisha, without the guesswork. These are indicative estimates, not live availability. No payment or reservation is made here.</div>
+    <div className="planner-layout">
+      <div className="planner-form">
+        <section className="form-panel"><h2><span>01</span>Start with the essentials</h2><div className="field-grid">
+          <label className="field">Travel date<input type="date" min={localDate()} value={selection.startDate} onChange={e => update('startDate', e.target.value)} required /></label>
+          <label className="field">Adults<input type="number" min={1} max={50} value={selection.numberOfPeople} onChange={e => update('numberOfPeople', Number(e.target.value))} /></label>
+          <label className="field">Children under 11<input type="number" min={0} max={20} value={selection.numberOfChildren} onChange={e => update('numberOfChildren', Number(e.target.value))} /><small>Reduced meal and activity rates. Children still need vehicle seats and room space.</small></label>
+          <label className="field">Rooms<input type="number" min={Math.ceil((selection.numberOfPeople + selection.numberOfChildren) / 3)} max={maxRooms} disabled={!nights} value={selection.numberOfRooms} onChange={e => chooseRooms(Number(e.target.value))} /><small>Suggested at two adults per room. Fewer rooms add a third-guest bed. Every requested room is charged.</small></label>
+        </div></section>
+        <section className="form-panel"><h2><span>02</span>Choose your journey</h2><p className="inline-note">Combine journeys sequentially. Durations add together; route transfers need operator confirmation.</p><div className="choice-list">
+          {catalog.packages.map(trip => {
+            const rate = destination.availablePackages[trip.id];
+            return <label className="choice" key={trip.id}><input type="checkbox" checked={selection.selectedPackages.includes(trip.id)} onChange={() => toggle('selectedPackages', trip.id)} /><span><b>{trip.title}</b><small>{rate.duration} days · {rate.description}</small></span><strong>{formatPrice(rate.basePricePerPerson)}<br /><small>/ adult, twin share</small></strong></label>;
+          })}
+        </div></section>
+        <section className="form-panel"><h2><span>03</span>Find your comfort</h2><div className="field-grid">
+          <label className="field">Stay category<select value={selection.accommodation} disabled={!nights} onChange={e => update('accommodation', e.target.value)}>{catalog.stays.map(stay => <option value={stay.id} key={stay.id}>{stay.category} - {destination.accommodationOptions[stay.id].name}</option>)}</select><small>{nights ? 'Room-only rates × rooms × nights, plus any third-guest beds. No duplicate package room charge.' : 'No overnight stay is needed for a day trip.'}</small></label>
+          <label className="field">Your ride<select value={selection.cab || 'sedan'} onChange={e => update('cab', e.target.value)}>{Object.entries(destination.transportOptions).map(([id, cab]) => <option key={id} value={id}>{cab.name} · {cab.capacity} seats</option>)}</select><small>Vehicle count, route mileage, hours, overnight driver allowance and estimated tolls are included.</small></label>
+          <label className="field">Meal plan<select value={selection.meals} onChange={e => update('meals', e.target.value)}>{Object.entries(destination.mealOptions).map(([id, meal]) => <option value={id} key={id}>{meal.name}{id !== 'included' && ` (${formatPrice(meal.pricePerDay)} / adult / day)`}</option>)}</select><small>Full-trip plans replace included meals, not added twice. Confirm menus and meal timings.</small></label>
+        </div><p className="inline-note">Hotel and vehicle categories are illustrative. Specific properties, models, room occupancy and amenities require confirmation.</p></section>
+        <section className="form-panel"><h2><span>04</span>A little something extra</h2><div className="choice-list">
+          {Object.entries(destination.addOnServices).map(([id, addon]) => <label className="choice" key={id}><input type="checkbox" checked={selection.addOns.includes(id)} onChange={() => toggle('addOns', id)} /><span><b>{addon.name}</b><small>{addon.description}</small></span><strong>{formatPrice(addon.rate.price)}<br /><small>/ {addon.unit} / {addon.capacity} guests</small></strong></label>)}
+        </div></section>
+        <a className="price-bar" href="#trip-estimate"><span>{price ? <><small>Trip estimate before GST</small><strong>{formatPrice(price.finalTotal)}</strong></> : estimate.error ? 'Check your trip details' : 'Choose a date and journey for a price'}</span><span>{price ? 'See breakdown' : 'View estimate'}<ArrowDown size={16} /></span></a>
+      </div>
+      <aside className="estimate-panel" id="trip-estimate" aria-label="Trip estimate">
+        <span className="eyebrow">YOUR JOURNEY, AT A GLANCE</span><h2>A little closer to Odisha.</h2>
+        <button className="text-link" onClick={restore}><RotateCcw size={14} />Restore saved estimate</button>
+        {feedback.message && <div role={feedback.error ? 'alert' : 'status'} className={`notice ${feedback.error ? 'error' : 'success'}`}>{feedback.message}{feedback.saved && <> <Link href="/saved">See it on your Saved page</Link></>}</div>}
+        {estimate.error && <div role="alert" className="notice error">{estimate.error}</div>}
+        {price ? <>
+          <p className="estimate-meta">{totalDays} days · {nights} nights · {selection.numberOfPeople + selection.numberOfChildren} travellers<br />{pricing.seasonalPricing[calculator.getSeason(selection.startDate)].name}<br />{price.vehicleCount} {destination.transportOptions[selection.cab || 'sedan'].name} vehicle(s) · {price.routeDetails.totalKilometres} planned km<br />{price.roomDetails.totalRooms} room(s) · {price.roomDetails.extraBeds} extra bed(s) · {price.routeDetails.mealDays} meal-plan day(s)</p>
+          <div className="estimate-rows" aria-live="polite">
+            <div><span>Sightseeing & activities</span><strong>{formatPrice(price.basePackagePrice)}</strong></div>
+            <div><span>Rooms & extra beds</span><strong>{formatPrice(price.accommodationPrice)}</strong></div>
+            <div><span>Transport & route allowances</span><strong>{formatPrice(price.transportPrice)}</strong></div>
+            <div><span>Meals</span><strong>{formatPrice(price.mealPrice)}</strong></div>
+            <div><span>Experiences & extras</span><strong>{formatPrice(price.addOnPrice)}</strong></div>
+            <div><span>Trip coordination</span><strong>{formatPrice(price.coordinationPrice)}</strong></div>
+            <div><span>Seasonal adjustment</span><strong>{formatPrice(price.seasonalAdjustment)}</strong></div>
+            {price.roundingAdjustment > .01 && <div><span>Quote rounding</span><strong>{formatPrice(price.roundingAdjustment)}</strong></div>}
+            {price.groupDiscount > 0 && <div><span>Group savings</span><strong>-{formatPrice(price.groupDiscount)}</strong></div>}
+            {price.couponDiscount > 0 && <div><span>Coupon savings</span><strong>-{formatPrice(price.couponDiscount)}</strong></div>}
+          </div>
+          {price.discountLimited && <p className="notice" role="status">Offers are capped for this itinerary and applied in {formatPrice(pricing.pricingPolicy.roundTo)} increments. Only the savings shown above apply.{selection.appliedCoupon && price.couponDiscount === 0 ? ' This coupon adds no further saving after group discounts.' : ''}</p>}
+          <div className="estimate-total" aria-live="polite"><div>Trip estimate<small>Before GST · {formatPrice(price.pricePerPerson)} average / traveller</small></div><strong data-testid="estimate-total">{formatPrice(price.finalTotal)}</strong></div>
+        </> : !estimate.error && <p>Select a travel date and at least one journey to see your detailed estimate.</p>}
+        {selection.appliedCoupon ? <p className="inline-note">Coupon: {selection.appliedCoupon} <button className="text-link" onClick={() => { update('appliedCoupon', undefined); setCouponError(''); }}>Remove coupon</button></p> : <div className="coupon-row"><input aria-label="Coupon code" placeholder="Have a coupon?" value={coupon} onChange={e => setCoupon(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') applyCoupon(); }} /><button disabled={!price} onClick={applyCoupon}>Apply</button></div>}
+        {couponError && <p role="alert" className="notice error">{couponError}</p>}
+        <button className="button" disabled={!price} onClick={save}><Heart size={16} />Save my estimate</button>
+        <button className="button button-outline" disabled={!price} onClick={download}><Download size={16} />Download trip summary</button>
+        <p>GST is excluded. Prices include estimated route, driver, parking and activity allowances; costs beyond these allowances, festival rates and supplier minimum mileage require a revised quote. This is not a confirmed booking.</p>
+      </aside>
+    </div>
+  </>;
+}

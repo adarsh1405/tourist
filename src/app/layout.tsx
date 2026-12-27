@@ -1,23 +1,25 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import Navigation from "@/components/Navigation";
+import Footer from "@/components/Footer";
+import TravelProvider from "@/components/TravelProvider";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "Puri Tours - Discover the Beauty of Puri, Odisha",
-  description: "Experience the best of Puri with our customizable tour packages. Visit Jagannath Temple, Puri Beach, Konark Sun Temple, and more.",
-  viewport: "width=device-width, initial-scale=1, maximum-scale=5",
+  title: { default: "Puri Tours | Odisha, at heart", template: "%s | Puri Tours" },
+  description: "Discover a more soulful Odisha. Explore Puri, Konark, Chilika and living craft traditions. Compare stays and cabs, save journeys and build your trip estimate.",
 };
+
+// Old /#booking links open the planner. This runs before hydration because the Next.js router
+// drops a hash that changes while the page is still loading, before any effect can read it.
+// The router can also reset the address before hashchange fires, so use the event's own URL.
+const legacyBookingRedirect = `(function () {
+  function redirect(address) {
+    var url = new URL(address);
+    if (url.pathname === '/' && url.hash === '#booking') location.replace('/plan');
+  }
+  redirect(location.href);
+  addEventListener('hashchange', function (event) { redirect(event.newURL); });
+})();`;
 
 export default function RootLayout({
   children,
@@ -26,11 +28,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <Navigation />
-        {children}
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: legacyBookingRedirect }} />
+        <TravelProvider>
+          <a className="skip-link" href="#main-content">Skip to content</a>
+          <Navigation />
+          <main id="main-content">{children}</main>
+          <Footer />
+        </TravelProvider>
       </body>
     </html>
   );

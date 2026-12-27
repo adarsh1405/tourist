@@ -1,92 +1,79 @@
-# Puri Tourist Package Website - Quick Setup
+# Puri Tours - local development and release checks
+.PHONY: help setup install dev build start lint typecheck test test-e2e browsers validate-data prices pricing-report verify clean check-npm check-deps
+.DEFAULT_GOAL := help
 
-.PHONY: help install dev start build clean check-deps check-npm install-npm
-
-# Default target
 help:
-	@echo "🏖️  Puri Tourist Package Website"
-	@echo "==============================="
+	@echo "Puri Tours | Odisha, at heart"
 	@echo ""
-	@echo "Quick Setup Commands:"
-	@echo "  make setup     - Install Node.js/npm + dependencies and start dev server"
-	@echo "  make install   - Install dependencies only (auto-installs npm if needed)"
-	@echo "  make dev       - Start development server (auto-installs npm + dependencies)"
-	@echo "  make build     - Build for production (auto-installs npm + dependencies)"
-	@echo "  make start     - Start production server (auto-installs npm + dependencies)"
-	@echo "  make clean     - Clean node_modules and package-lock.json"
+	@echo "  make setup          Install locked dependencies and start development"
+	@echo "  make install        Install dependencies with npm ci"
+	@echo "  make dev            Start development server"
+	@echo "  make build          Build production site"
+	@echo "  make start          Serve the production build"
+	@echo "  make validate-data  Check catalog, rates, references and local images"
+	@echo "  make prices         Regenerate selling rates after editing ground costs"
+	@echo "  make pricing-report Show estimated costs, contribution and margin by trip"
+	@echo "  make lint           Run ESLint"
+	@echo "  make typecheck      Generate route types and check TypeScript"
+	@echo "  make test           Run pricing, draft and catalog tests"
+	@echo "  make browsers       Install Chromium for browser tests (one-time)"
+	@echo "  make test-e2e       Test production build on desktop and mobile"
+	@echo "  make verify         Validate data, lint, types, unit tests and build"
+	@echo "  make clean          Remove generated build/test output; keep lockfile"
 	@echo ""
-	@echo "🌐 Available Pages:"
-	@echo "  /              - Home page with booking form and destinations"
-	@echo "  /gallery       - Photo gallery with category filtering"
-	@echo "  /payment-details - Payment methods and security information"
-	@echo "  /terms-conditions - Terms of service and policies"
-	@echo ""
-	@echo "🚀 For a quick start, run: make setup"
+	@echo "Routes: / /plan /saved /gallery /tour-package/<id>"
+	@echo "Content: src/data/travel-catalog.json and src/data/pricing-config.json"
+	@echo "Operator cost assumptions: config/ground-costs.json (not browser data)"
+	@echo "Release: make verify && make test-e2e"
 
-# One-command setup: install dependencies and start dev server
-setup: check-npm install dev-info
-	@echo ""
-	@echo "🎉 Setup complete! Starting development server..."
-	@echo "🌐 Your app will be available at: http://localhost:3000"
-	@echo ""
-	npm run dev
-
-# Install dependencies
-install: check-npm
-	@echo "📦 Installing dependencies..."
-	npm install
-
-# Start development server with info
-dev-info:
-	@echo "🚀 Development server will start at: http://localhost:3000"
-
-# Start development server with auto-dependency check
-dev: check-npm check-deps
-	@echo "🚀 Starting development server..."
-	npm run dev
-
-# Check for npm and install if needed
 check-npm:
-	@command -v npm >/dev/null 2>&1 || { \
-		echo "❌ npm not found. Installing Node.js and npm..."; \
-		$(MAKE) install-npm; \
-	}
+	@command -v npm >/dev/null 2>&1 || { echo "Install Node.js 22+ and npm from https://nodejs.org"; exit 1; }
 
-# Install npm via Homebrew or direct download
-install-npm:
-	@echo "📦 Installing Node.js and npm..."
-	@if command -v brew >/dev/null 2>&1; then \
-		echo "🍺 Using Homebrew to install Node.js..."; \
-		brew install node; \
-	else \
-		echo "🌐 Homebrew not found. Please install Node.js manually from https://nodejs.org/"; \
-		echo "   Or install Homebrew first: /bin/bash -c \"\$$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\""; \
-		exit 1; \
-	fi
-	@echo "✅ Node.js and npm installation complete!"
+check-deps: check-npm
+	@test -d node_modules || { echo "Dependencies missing. Run make install first."; exit 1; }
 
-# Check and install dependencies if needed
-check-deps:
-	@if [ ! -d "node_modules" ] || [ ! -f "package-lock.json" ]; then \
-		echo "📦 Dependencies not found. Installing..."; \
-		npm install; \
-	else \
-		echo "✅ Dependencies are already installed"; \
-	fi
+install: check-npm
+	npm ci
 
-# Build for production with auto-dependency check
-build: check-npm check-deps
-	@echo "🏗️  Building for production..."
+setup: install
+	npm run dev
+
+dev: check-deps
+	npm run dev
+
+build: check-deps
 	npm run build
 
-# Start production server with auto-dependency check
-start: check-npm check-deps
-	@echo "🌟 Starting production server..."
+start: check-deps
 	npm run start
 
-# Clean installation
+lint: check-deps
+	npm run lint
+
+typecheck: check-deps
+	npm run typecheck
+
+test: check-deps
+	npm test
+
+validate-data: check-deps
+	npm run validate-data
+
+prices: check-deps
+	npm run prices:sync
+
+pricing-report: check-deps
+	npm run prices:report
+
+browsers: check-deps
+	npx playwright install chromium
+
+test-e2e: check-deps
+	@test -f .next/BUILD_ID || { echo "Production build missing. Run make build first."; exit 1; }
+	npm run test:e2e
+
+verify: check-deps
+	npm run verify
+
 clean:
-	@echo "🧹 Cleaning installation..."
-	rm -rf node_modules
-	rm -f package-lock.json
-	@echo "✅ Clean complete! Run 'make install' to reinstall dependencies."
+	rm -rf .next test-results playwright-report

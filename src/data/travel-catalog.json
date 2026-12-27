@@ -1,0 +1,98 @@
+{
+  "updatedAt": "2026-12-27",
+  "hero": {
+    "image": "/images/places/jagannath-temple-dusk.webp",
+    "alt": "Jagannath Temple in Puri lit up against a deep blue evening sky",
+    "caption": "Jagannath Temple, Puri"
+  },
+  "photoCredits": [
+    { "title": "Jagannath Temple at dusk", "author": "Kalyanpuranand", "source": "https://commons.wikimedia.org/wiki/File:Lord_Jagannath_temple_at_night.jpg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/" },
+    { "title": "Rath Yatra, Puri", "author": "Prashant Kharote", "source": "https://commons.wikimedia.org/wiki/File:Annual_chariot_festival_%27Jagannath_Yatra%27,_Puri_Odisha.jpg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/" },
+    { "title": "Fishing boats, Puri beach", "author": "Braja Sorensen", "source": "https://commons.wikimedia.org/wiki/File:Fishing_Boats,_Early_Morning,_Puri_Beach,_Orissa.jpg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/" },
+    { "title": "Lingaraj Temple", "author": "Andrew Moore", "source": "https://commons.wikimedia.org/wiki/File:A_close_up_of_spires_Lingaraj_Mandir_Bhubhaneshwar_Odisha.jpg", "license": "CC BY-SA 2.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/" },
+    { "title": "Painted house, Raghurajpur", "author": "Sumit Surai", "source": "https://commons.wikimedia.org/wiki/File:Raghurajpur_-_Decorated_Village_House.jpg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/" }
+  ],
+  "destinations": [
+    { "id": "puri", "name": "Puri", "category": "Coast & devotion", "image": "/images/places/puri-rath-yatra.webp", "description": "Sacred streets, sea breezes and a slower rhythm." },
+    { "id": "konark", "name": "Konark", "category": "Timeless heritage", "image": "/images/destinations/konark-temple-front.jpg", "description": "Stories carved in stone at the Sun Temple." },
+    { "id": "chilika", "name": "Chilika Lake", "category": "Into the wild", "image": "/images/destinations/chilika-lake-boat.jpg", "description": "Quiet boat rides across a remarkable lagoon." },
+    { "id": "bhubaneswar", "name": "Bhubaneswar", "category": "The temple city", "image": "/images/places/lingaraj-temple.webp", "description": "Ancient Kalinga architecture meets a living city." },
+    { "id": "raghurajpur", "name": "Raghurajpur", "category": "Art & everyday life", "image": "/images/destinations/raghurajpur-artists.jpg", "description": "Meet the hands behind Odisha's Pattachitra art." }
+  ],
+  "packages": [
+    { "id": "golden-triangle", "title": "The Odisha Golden Triangle", "category": "Heritage", "destinations": ["puri", "konark", "bhubaneswar"], "image": "/images/destinations/konark-temple-front.jpg", "label": "The essential Odisha", "itinerary": ["Arrive in Puri, explore the temple surroundings and unwind at the beach.", "Discover Konark Sun Temple and the coast at Chandrabhaga.", "Explore Bhubaneswar's temple architecture before departure."] },
+    { "id": "puri-night-stay", "title": "A little pause in Puri", "category": "Coastal", "destinations": ["puri"], "image": "/images/places/puri-beach-boats.webp", "label": "A coastal escape", "itinerary": ["Arrive in Puri for local sightseeing and an evening by the sea.", "Visit Jagannath Temple, subject to entry rules, before departure."] },
+    { "id": "chilika-tour", "title": "The quiet side of Chilika", "category": "Nature", "destinations": ["chilika"], "image": "/images/destinations/chilika-lake-boat.jpg", "label": "For nature lovers", "itinerary": ["Travel to Chilika and explore the lagoon by boat, weather permitting.", "Enjoy lakeside birdwatching before the return journey. Wildlife sightings are not guaranteed."] },
+    { "id": "konark-tour", "title": "Chasing the sun in Konark", "category": "Heritage", "destinations": ["konark"], "image": "/images/destinations/konark-temple-sunset.jpg", "label": "Stories in stone", "itinerary": ["Explore the Sun Temple and archaeological museum.", "Visit Chandrabhaga, Ramchandi and the nearby coast before departure."] },
+    { "id": "bhubaneswar-tour", "title": "A day in the temple city", "category": "Heritage", "destinations": ["bhubaneswar"], "image": "/images/places/lingaraj-temple.webp", "label": "A day well spent", "itinerary": ["Explore Lingaraj's surroundings, Dhauli and the historic caves. Confirm opening days and temple entry restrictions before visiting."] },
+    { "id": "cultural-heritage", "title": "Made by hand, held by heart", "category": "Culture", "destinations": ["raghurajpur", "puri"], "image": "/images/places/raghurajpur-painted-house.webp", "label": "Meet the makers", "itinerary": ["Arrive in Puri and explore the local markets.", "Visit Raghurajpur's artist workshops and discover Pattachitra.", "Explore Pipili's applique traditions on your return journey."] },
+    { "id": "ultimate-package", "title": "Odisha, a little deeper", "category": "Nature", "destinations": ["puri", "konark", "chilika", "bhubaneswar"], "image": "/images/destinations/chilika-lake-sunset.jpg", "label": "Take the scenic route", "itinerary": ["Settle into Puri and enjoy the coast.", "Explore Konark and Chandrabhaga Beach.", "Spend a day around Chilika Lake, weather permitting.", "Discover Bhubaneswar before departure."] }
+  ],
+  "stays": [
+    { "id": "none", "title": "Simple & comfortable", "category": "Essential", "description": "A standard room-only stay for overnight journeys. Every requested room is included in your estimate." },
+    { "id": "deluxe-premium", "title": "A little extra comfort", "category": "Comfort", "description": "More space to unwind after a day of exploring. A practical choice for families." },
+    { "id": "superior-sea", "title": "Wake up to the sea", "category": "Sea view", "description": "A sea-view room category with a balcony and the comforts of a coastal break." },
+    { "id": "luxury-presidential", "title": "Room to indulge", "category": "Luxury", "description": "Suite-style spaces and premium amenities for a slower, more indulgent escape." }
+  ],
+  "cabs": [
+    {
+      "id": "sedan",
+      "title": "Sedan",
+      "tagline": "An easy ride for city breaks and coastal escapes.",
+      "image": "/images/cabs/sedan.webp",
+      "imageAlt": "Suzuki Dzire sedan viewed from the front and side",
+      "imagePosition": "center",
+      "photoAuthor": "Ethan Llamas",
+      "photoSource": "https://commons.wikimedia.org/wiki/File:Suzuki_Dzire_1.2_GL%2B_2024.jpg",
+      "photoLicense": "CC BY-SA 4.0",
+      "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "id": "suv",
+      "title": "SUV",
+      "tagline": "A little more space for the whole family.",
+      "image": "/images/cabs/suv.webp",
+      "imageAlt": "White Mahindra Scorpio SUV parked in a grassy landscape",
+      "imagePosition": "center",
+      "photoAuthor": "rjstyles",
+      "photoSource": "https://commons.wikimedia.org/wiki/File:Mahindra_Scorpio.jpg",
+      "photoLicense": "CC BY 2.0",
+      "photoLicenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    },
+    {
+      "id": "premium",
+      "title": "Innova",
+      "tagline": "Settle in for the longer, scenic way around.",
+      "image": "/images/cabs/innova.webp",
+      "imageAlt": "Silver Toyota Innova Crysta parked outdoors",
+      "imagePosition": "65% center",
+      "photoAuthor": "Abhishekptlbbk",
+      "photoSource": "https://commons.wikimedia.org/wiki/File:Toyota_Innova_Crysta.jpg",
+      "photoLicense": "CC BY-SA 4.0",
+      "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "id": "traveller",
+      "title": "Minibus",
+      "tagline": "More people, more stories. Travel together.",
+      "image": "/images/cabs/minibus.webp",
+      "imageAlt": "White Force Traveller minibus parked beside a mountain road",
+      "imagePosition": "center",
+      "photoAuthor": "Yann Forget",
+      "photoSource": "https://commons.wikimedia.org/wiki/File:Force_Traveller,_Leh-Manali_Highway.jpg",
+      "photoLicense": "CC BY-SA 3.0",
+      "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  ],
+  "experiences": [
+    { "title": "Stories, painted by hand.", "description": "Step into Raghurajpur, where Pattachitra is a living tradition. Meet artists, ask about their craft and take home something meaningful.", "image": "/images/destinations/raghurajpur-artists.jpg", "destination": "raghurajpur" },
+    { "title": "Colour around every corner.", "description": "Discover Pipili's vibrant applique work, from intricate canopies to small handmade keepsakes. Leave room in your itinerary for the makers.", "image": "/images/destinations/pipili-craftsmen.jpg", "destination": "raghurajpur" }
+  ],
+  "faqs": [
+    { "question": "When is the best time to visit Odisha?", "answer": "October to February generally brings cooler weather for sightseeing. July and August can bring heavy rain and changes to boat activities. Festival dates and local conditions can affect access and prices." },
+    { "question": "Can I customise my cab and hotel?", "answer": "Yes. Compare stay categories and vehicle ranges, then add your preferences in the trip planner. Hotel names, vehicle models and availability must be confirmed separately; these are indicative categories, not live inventory." },
+    { "question": "How are prices and discounts calculated?", "answer": "Package cards show a normal-season reference for two adults sharing a standard room and sedan. Your quote counts actual rooms, extra beds, vehicles, planned route use, meals and activities. GST is excluded. Seasonal adjustments and eligible savings are shown separately; combined offers are capped and applied in INR 50 increments. Confirm supplier costs and any charges beyond the planned allowances before paying." },
+    { "question": "Is the estimate a confirmed booking?", "answer": "No. This website helps you plan and save an indicative estimate. It does not collect payments or reserve rooms or vehicles. Confirm availability, taxes, inclusions and cancellation terms with your chosen operator before paying." },
+    { "question": "What should I know before visiting the temples?", "answer": "Dress respectfully and check each temple's entry and photography rules. Some temples restrict entry to Hindus. Access, rituals and opening hours may change; priority entry is not guaranteed." }
+  ]
+}

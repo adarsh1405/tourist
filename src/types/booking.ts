@@ -1,31 +1,54 @@
+export interface PriceBand {
+    price: number;
+    minimumPrice: number;
+}
+
 export interface BasePackage {
     name: string;
     description: string;
     basePricePerPerson: number;
-    duration: number; // in days
+    duration: number;
     inclusions: string[];
+    dailyKilometres: number[];
+    dailyHours: number[];
+    includedMealDays: number;
+    adultActivities: PriceBand;
+    childActivities: PriceBand;
+    groupActivity: PriceBand;
+    activityCapacity: number;
+    tollsAndParking: PriceBand;
 }
 
 export interface AccommodationOption {
     name: string;
     pricePerNight: number;
     description: string;
-    extraCostPerPerson?: number;
-    category?: string;
-    amenities?: string[];
+    category: string;
+    amenities: string[];
+    roomRate: PriceBand;
+    extraBedRate: PriceBand;
 }
 
 export interface MealOption {
     name: string;
     pricePerDay: number;
     description: string;
+    adultRate: PriceBand;
+    childRate: PriceBand;
 }
 
 export interface TransportOption {
     name: string;
     pricePerDay: number;
     description: string;
-    extraCostPerPerson?: number;
+    capacity: number;
+    features: string[];
+    includedKmPerDay: number;
+    includedHoursPerDay: number;
+    dayRate: PriceBand;
+    extraKmRate: PriceBand;
+    extraHourRate: PriceBand;
+    overnightRate: PriceBand;
 }
 
 export interface AddOnService {
@@ -33,7 +56,9 @@ export interface AddOnService {
     price?: number;
     pricePerDay?: number;
     description: string;
-    extraCostPerPerson?: number;
+    unit: 'day' | 'trip';
+    capacity: number;
+    rate: PriceBand;
 }
 
 export interface Destination {
@@ -43,11 +68,14 @@ export interface Destination {
     accommodationOptions: Record<string, AccommodationOption>;
     mealOptions: Record<string, MealOption>;
     addOnServices: Record<string, AddOnService>;
+    transportOptions: Record<string, TransportOption>;
+    coordination: { perTrip: PriceBand; perTravellerDay: PriceBand };
 }
 
 export interface SeasonalPricing {
     name: string;
-    multiplier: number;
+    accommodationMultiplier: number;
+    transportMultiplier: number;
     description: string;
 }
 
@@ -68,6 +96,7 @@ export interface Coupon {
 }
 
 export interface PricingConfig {
+    pricingPolicy: { roundTo: number; referenceAdults: number; version: number };
     destinations: Record<string, Destination>;
     seasonalPricing: Record<string, SeasonalPricing>;
     groupDiscounts: Record<string, GroupDiscount>;
@@ -81,31 +110,45 @@ export interface BookingSelection {
     meals: string;
     addOns: string[];
     numberOfPeople: number;
-    numberOfChildren: number; // Children under 11 years
+    numberOfChildren: number;
     numberOfRooms: number;
     startDate: string;
     season: string;
     appliedCoupon?: string;
+    cab?: string;
 }
 
-export interface PriceBreakdown {
+export interface TripCharges {
     basePackagePrice: number;
     accommodationPrice: number;
-    accommodationUpgradeCost: number;
+    transportPrice: number;
     mealPrice: number;
     addOnPrice: number;
+    coordinationPrice: number;
+}
+
+export interface PriceBreakdown extends TripCharges {
+    vehicleCount: number;
     subtotal: number;
     seasonalAdjustment: number;
+    roundingAdjustment: number;
     groupDiscount: number;
     couponDiscount: number;
+    requestedGroupDiscount: number;
+    requestedCouponDiscount: number;
+    discountLimited: boolean;
+    minimumTotal: number;
     finalTotal: number;
     pricePerPerson: number;
     roomDetails: {
         totalRooms: number;
-        peoplePerRoom: number[];
-        roomRate: number;
-        totalAccommodationCost: number;
+        extraBeds: number;
+        nights: number;
     };
-    childrenDiscount: number;
-    childrenAccommodationDiscount: number;
+    routeDetails: {
+        totalKilometres: number;
+        extraKilometresPerVehicle: number;
+        extraHoursPerVehicle: number;
+        mealDays: number;
+    };
 }

@@ -1,58 +1,34 @@
+'use client';
+
 import Link from 'next/link';
-import { Camera, Home, CreditCard, FileText } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight, Heart, Menu, Sun, X } from 'lucide-react';
+import { useSavedTrips } from './TravelProvider';
 
 export default function Navigation() {
-    return (
-        <nav className="bg-white shadow-sm border-b sticky top-0 z-50">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex justify-between items-center h-14 sm:h-16">
-                    {/* Logo */}
-                    <Link href="/" className="flex items-center space-x-2">
-                        <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gradient-to-r from-blue-600 to-orange-600 rounded-lg flex items-center justify-center">
-                            <span className="text-white font-bold text-xs sm:text-sm">PT</span>
-                        </div>
-                        <span className="text-lg sm:text-xl font-bold text-gray-900">Puri Tours</span>
-                    </Link>
-
-                    {/* Navigation Links */}
-                    <div className="flex items-center space-x-2 sm:space-x-4 lg:space-x-8">
-                        <Link
-                            href="/"
-                            className="flex items-center space-x-1 text-gray-700 hover:text-blue-600 transition-colors"
-                        >
-                            <Home className="h-4 w-4" />
-                            <span className="hidden sm:inline text-sm lg:text-base">Home</span>
-                        </Link>
-                        <Link
-                            href="/gallery"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center space-x-1 text-gray-700 hover:text-blue-600 transition-colors"
-                        >
-                            <Camera className="h-4 w-4" />
-                            <span className="hidden sm:inline text-sm lg:text-base">Gallery</span>
-                        </Link>
-                        <Link
-                            href="/payment-details"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center space-x-1 text-gray-700 hover:text-blue-600 transition-colors"
-                        >
-                            <CreditCard className="h-4 w-4" />
-                            <span className="hidden md:inline text-sm lg:text-base">Payment</span>
-                        </Link>
-                        <Link
-                            href="/terms-conditions"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center space-x-1 text-gray-700 hover:text-blue-600 transition-colors"
-                        >
-                            <FileText className="h-4 w-4" />
-                            <span className="hidden lg:inline text-sm lg:text-base">Terms</span>
-                        </Link>
-                    </div>
-                </div>
-            </div>
-        </nav>
-    );
+  const [open, setOpen] = useState(false);
+  const { saved } = useSavedTrips();
+  return <header className="site-header">
+    <div className="container nav-inner">
+      <Link href="/" className="brand" aria-label="Puri Tours home" onClick={() => setOpen(false)}>
+        <Sun size={37} strokeWidth={1.3} className="brand-mark" />
+        <span>Puri<span className="brand-light">Tours</span><small>ODISHA, AT HEART.</small></span>
+      </Link>
+      <nav className="desktop-nav" aria-label="Main navigation">
+        <Link href="/#destinations">Destinations</Link>
+        <Link href="/#packages">Journeys</Link>
+        <Link href="/#comfort">Stays & cabs</Link>
+        <Link href="/#culture">Our Odisha</Link>
+      </nav>
+      <div className="nav-actions">
+        <Link href="/saved" className="saved-link" aria-label={`Saved trips, ${saved.length} saved`}><Heart size={19} /><span className="saved-label">Saved</span>{saved.length > 0 && <span className="count">{saved.length}</span>}</Link>
+        <Link href="/plan" className="button button-small nav-plan">Plan my trip <ArrowUpRight size={16} /></Link>
+        <button className="icon-button mobile-toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+      </div>
+    </div>
+    {open && <nav id="mobile-nav" className="mobile-nav" aria-label="Mobile navigation">
+      {[['Destinations', '/#destinations'], ['Journeys', '/#packages'], ['Stays & cabs', '/#comfort'], ['Our Odisha', '/#culture'], ['Photo journal', '/gallery'], ['Plan my trip', '/plan']].map(([label, href]) =>
+        <Link href={href} key={href} onClick={() => setOpen(false)}>{label}<ArrowUpRight size={16} /></Link>)}
+    </nav>}
+  </header>;
 }

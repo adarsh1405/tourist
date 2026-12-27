@@ -1,0 +1,57 @@
+{
+  "reviewedAt": "2026-10-31",
+  "status": "Planning assumptions, not contracted supplier quotations",
+  "policy": {
+    "targetMargin": 0.25,
+    "minimumMargin": 0.20,
+    "paymentFeeRate": 0.02,
+    "contingencyRate": 0.05,
+    "unitRoundTo": 5,
+    "quoteRoundTo": 50
+  },
+  "notes": [
+    "All amounts are INR estimated procurement costs, including any non-recoverable supplier taxes. Customer GST is excluded from selling estimates.",
+    "Room costs are per double room per night, room-only. A third occupant requires an extra-bed allowance, including children.",
+    "Cab base-day costs include fuel for 80 km / 8 hours, plus the separate driver allowance below. Extra km, hours and overnight allowances are charged separately.",
+    "Per-day route distances and durations are planning allowances; obtain route-specific supplier quotes before accepting payment. Outstation minimum-km contracts may cost more.",
+    "Public tariffs are market context only, not evidence that these estimated net rates have been negotiated. Reconfirm festival dates, foreign-national entry fees and all supplier costs.",
+    "Target/minimum margins are contribution margins after modeled procurement, coordination, contingency and payment fees, before unallocated overhead and income tax."
+  ],
+  "marketReferences": [
+    { "url": "https://www.odishataxi.com/", "description": "Odisha cab categories and operator context; confirm written local/outstation tariff." },
+    { "url": "https://www.savaari.com/bhubaneswar/car-rental", "description": "Bhubaneswar retail taxi market reference; dynamic prices are not net supplier quotes." },
+    { "url": "https://puriholidayresort.com/tariff", "description": "Puri hotel tariff and cancellation context; obtain dated room/extra-bed rates directly." }
+  ],
+  "coordination": { "perTrip": 350, "perTravellerDay": 40 },
+  "cabs": {
+    "sedan": { "baseDay": 1600, "driverDay": 200, "extraKm": 10, "extraHour": 100, "overnight": 250 },
+    "suv": { "baseDay": 2000, "driverDay": 250, "extraKm": 13, "extraHour": 150, "overnight": 300 },
+    "premium": { "baseDay": 2600, "driverDay": 300, "extraKm": 16, "extraHour": 180, "overnight": 350 },
+    "traveller": { "baseDay": 3800, "driverDay": 400, "extraKm": 22, "extraHour": 250, "overnight": 500 }
+  },
+  "stays": {
+    "none": { "roomNight": 1500, "extraBedNight": 500 },
+    "deluxe-premium": { "roomNight": 2200, "extraBedNight": 700 },
+    "superior-sea": { "roomNight": 3400, "extraBedNight": 900 },
+    "luxury-presidential": { "roomNight": 8500, "extraBedNight": 1500 }
+  },
+  "meals": {
+    "included": { "adultDay": 400, "childDay": 200 },
+    "vegetarian": { "adultDay": 400, "childDay": 200 },
+    "non-vegetarian": { "adultDay": 550, "childDay": 275 }
+  },
+  "extras": {
+    "photography": { "cost": 2500 },
+    "guide": { "cost": 1200 },
+    "cultural-show": { "cost": 3000 }
+  },
+  "packages": {
+    "golden-triangle": { "dailyKilometres": [70, 110, 130], "dailyHours": [8, 9, 10], "includedMealDays": 3, "adultActivities": 300, "childActivities": 150, "groupActivity": 0, "activityCapacity": 6, "tollsAndParking": 600 },
+    "puri-night-stay": { "dailyKilometres": [50, 40], "dailyHours": [8, 6], "includedMealDays": 0, "adultActivities": 100, "childActivities": 50, "groupActivity": 0, "activityCapacity": 6, "tollsAndParking": 250 },
+    "chilika-tour": { "dailyKilometres": [160, 80], "dailyHours": [9, 8], "includedMealDays": 0, "adultActivities": 100, "childActivities": 50, "groupActivity": 2500, "activityCapacity": 6, "tollsAndParking": 400 },
+    "konark-tour": { "dailyKilometres": [100, 70], "dailyHours": [8, 7], "includedMealDays": 0, "adultActivities": 180, "childActivities": 90, "groupActivity": 0, "activityCapacity": 6, "tollsAndParking": 300 },
+    "bhubaneswar-tour": { "dailyKilometres": [80], "dailyHours": [8], "includedMealDays": 0, "adultActivities": 150, "childActivities": 75, "groupActivity": 0, "activityCapacity": 6, "tollsAndParking": 200 },
+    "cultural-heritage": { "dailyKilometres": [50, 70, 80], "dailyHours": [8, 8, 8], "includedMealDays": 3, "adultActivities": 250, "childActivities": 125, "groupActivity": 0, "activityCapacity": 6, "tollsAndParking": 350 },
+    "ultimate-package": { "dailyKilometres": [60, 110, 160, 130], "dailyHours": [8, 9, 9, 10], "includedMealDays": 4, "adultActivities": 500, "childActivities": 250, "groupActivity": 2500, "activityCapacity": 6, "tollsAndParking": 800 }
+  }
+}
